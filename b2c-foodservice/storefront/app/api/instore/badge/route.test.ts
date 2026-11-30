@@ -129,4 +129,26 @@ describe('POST /api/instore/badge (D-063)', () => {
     h.setResult = 'no_cart';
     expect((await send(jpeg())).status).toBe(404);
   });
+
+  it('outside production the 502 says why: the service status and the start of its answer, with stored URLs redacted', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response('{"error":"bucket denied","see":"https://console.cloud.google.com/x"}', { status: 403 })));
+    const body = (await (await send(jpeg())).json()) as { error: { code: string; debug: Record<string, unknown> } };
+    expect(body.error.code).toBe('badge_upload_failed');
+    expect(body.error.debug).toEqual({ reason: 'http_status', status: 403, detail: '{"error":"bucket denied","see":"[url]' });
+    expect(JSON.stringify(warn.mock.calls)).toContain('bucket denied');
+  });
+
+  it('names the fields of an answer without a url, and a network error by its cause', async () => {
+    vi.stubGlobal('fetch', answer({ link: 'x', id: 1 }));
+    expect(((await (await send(jpeg())).json()) as { error: { debug: { detail: string } } }).error.debug.detail).toBe('no https "url" field; answer has: link, id');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } })));
+    expect(((await (await send(jpeg())).json()) as { error: { debug: unknown } }).error.debug).toEqual({ reason: 'network', detail: 'fetch failed: ECONNREFUSED' });
+  });
+
+  it('production keeps the plain message', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubGlobal('fetch', answer({ error: 'x' }, 500));
+    const body = (await (await send(jpeg())).json()) as { error: Record<string, unknown> };
+    expect(body.error).toEqual({ code: 'badge_upload_failed', message: 'The badge photo could not be uploaded' });
+  });
 });
