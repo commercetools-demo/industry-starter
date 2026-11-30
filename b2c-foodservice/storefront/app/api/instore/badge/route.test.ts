@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('POST /api/instore/badge (D-063)', () => {
-  it('uploads the photo (to the service as multipart `file`) with the bearer token, and writes the returned URL on the session bag', async () => {
+  it('uploads the photo to the service as the raw body with its Content-Type and the bearer token, and writes the returned URL on the session bag', async () => {
     const upload = answer({ url: STORED });
     vi.stubGlobal('fetch', upload);
     const res = await send(jpeg());
@@ -55,8 +55,9 @@ describe('POST /api/instore/badge (D-063)', () => {
     expect(await res.json()).toEqual({ ok: true });
     const [url, init] = upload.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://upload.example/badges');
-    expect((init.headers as Record<string, string>).authorization).toBe('Bearer tok');
-    expect((init.body as FormData).get('file')).toBeInstanceOf(Blob);
+    expect(init.headers).toEqual({ 'content-type': 'image/jpeg', authorization: 'Bearer tok' });
+    expect(init.body).toBeInstanceOf(Blob);
+    expect((init.body as Blob).size).toBe(1000);
     expect(h.setCalls).toEqual([['cart-1', STORED]]);
   });
 
