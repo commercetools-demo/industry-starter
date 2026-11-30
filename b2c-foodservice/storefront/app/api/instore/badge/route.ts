@@ -15,7 +15,8 @@ const EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': '
  * `badgeImageUrl`. The order placed from the bag then carries it. The URL is never returned to the browser and never read from a
  * request. A raw image body, not multipart: the request guard refuses form body types on every route (an HTML form cannot send
  * `image/jpeg` cross-site). The website has no such route (404).
- * Errors: 404 cart_not_found, 422 badge_image_invalid, 503 badge_upload_unavailable, 502 badge_upload_failed.
+ * Errors: 404 cart_not_found, 422 badge_image_invalid, 503 badge_upload_unavailable, 502 badge_upload_failed (outside production
+ * with `debug: { reason, status, detail }`; always in the server log as `instore_badge_upload_failed`).
  */
 export const POST = handle('/api/instore/badge', async (req) => {
   if (!isInstore()) return domainError('not_found', 404);
@@ -27,9 +28,15 @@ export const POST = handle('/api/instore/badge', async (req) => {
   if (Number(req.headers.get('content-length') ?? 0) > BADGE_MAX_BYTES) return domainError('badge_image_invalid', 422);
   const bytes = await req.arrayBuffer().catch(() => null);
   if (!bytes || bytes.byteLength === 0 || bytes.byteLength > BADGE_MAX_BYTES) return domainError('badge_image_invalid', 422);
-  const url = await uploadBadgeImage(new Blob([bytes], { type }), `badge-${session.cartId}.${EXTENSIONS[type] ?? 'jpg'}`);
-  if (!url) return domainError('badge_upload_failed', 502);
-  const result = await setCartBadgeImage(session.cartId, url);
+  const upload = await uploadBadgeImage(new Blob([bytes], { type }), `badge-${session.cartId}.${EXTENSIONS[type] ?? 'jpg'}`);
+  if (!upload.ok) {
+    // Outside production the answer says why (reason, the service's status and the start of its answer), so a developer sees it in
+    // the browser; production keeps the plain message and the details stay in the server log.
+    const { reason, status, detail } = upload;
+    const debug = process.env.NODE_ENV === 'production' ? {} : { debug: { reason, ...(status ? { status } : {}), ...(detail ? { detail } : {}) } };
+    return domainError('badge_upload_failed', 502, debug);
+  }
+  const result = await setCartBadgeImage(session.cartId, upload.url);
   if (result === 'no_cart') return domainError('cart_not_found', 404);
   if (result === 'no_field') return domainError('badge_upload_unavailable', 503);
   return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
