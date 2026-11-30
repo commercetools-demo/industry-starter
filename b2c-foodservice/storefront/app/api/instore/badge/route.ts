@@ -7,8 +7,6 @@ import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
-const EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-
 /**
  * POST /api/instore/badge, body: the photo itself (`Content-Type: image/jpeg | image/png | image/webp`, at most 5 MB) -> 200 { ok: true }
  * (D-063). The In-store companion's badge photo: uploaded to the owner's storage service, and its URL written into the session bag's
@@ -28,7 +26,7 @@ export const POST = handle('/api/instore/badge', async (req) => {
   if (Number(req.headers.get('content-length') ?? 0) > BADGE_MAX_BYTES) return domainError('badge_image_invalid', 422);
   const bytes = await req.arrayBuffer().catch(() => null);
   if (!bytes || bytes.byteLength === 0 || bytes.byteLength > BADGE_MAX_BYTES) return domainError('badge_image_invalid', 422);
-  const upload = await uploadBadgeImage(new Blob([bytes], { type }), `badge-${session.cartId}.${EXTENSIONS[type] ?? 'jpg'}`);
+  const upload = await uploadBadgeImage(new Blob([bytes], { type }));
   if (!upload.ok) {
     // Outside production the answer says why (reason, the service's status and the start of its answer), so a developer sees it in
     // the browser; production keeps the plain message and the details stay in the server log.
