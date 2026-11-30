@@ -53,3 +53,14 @@ describe('In-store order type (workstream R)', () => {
     expect(actions.map((a) => a.action)).toEqual(['addFieldDefinition']);
   });
 });
+
+describe('Café pickup order type (D-063)', () => {
+  const cafe = typeDrafts.find((t) => t.key === 'cafe-pickup-order-type');
+  it('has the owner key, applies to order and cart, with isCafePickup (Boolean) and badgeImageUrl (String)', () => {
+    expect(cafe).toBeDefined();
+    expect(K.typeCafePickupOrder).toBe('cafe-pickup-order-type');
+    expect([...(cafe?.resourceTypeIds ?? [])].sort()).toEqual(['cart', 'order']);
+    const defs = (cafe?.fieldDefinitions ?? []) as unknown as { name: string; type: { name: string } }[];
+    expect(defs.map((d) => [d.name, d.type.name])).toEqual([['isCafePickup', 'Boolean'], ['badgeImageUrl', 'String']]);
+  });
+});

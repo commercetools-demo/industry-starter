@@ -23,7 +23,7 @@ vi.mock('@/lib/ct/channels', () => ({ getStoresForCountry: vi.fn(async () => [ST
 vi.mock('@/lib/ct/public-cache', () => ({ cachedPublic: (_k: string, _p: string[], fn: unknown) => fn }));
 vi.mock('@/lib/ct/client', () => ({
   apiRoot: {
-    types: () => ({ withKey: () => ({ get: () => ({ execute: async () => ({ body: { id: 'type-instore' } }) }) }) }),
+    types: () => ({ withKey: () => ({ get: () => ({ execute: async () => ({ body: { id: 'type-instore', fieldDefinitions: [{ name: 'isCafePickup' }] } }) }) }) }),
     shippingMethods: () => ({ withKey: () => ({ get: () => ({ execute: async () => ({ body: { localizedDescription: { 'en-US': '2-4 business days' } } }) }) }) }),
     carts: () => ({
       post: ({ body }: { body: unknown }) => ({
@@ -176,7 +176,7 @@ describe('preparePayments', () => {
     await preparePayments(session, market, { pickupName: 'Maya Lopez' });
     expect(h.created).toHaveLength(2);
     for (const c of h.created as { custom?: unknown }[]) {
-      expect(c.custom).toEqual({ type: { typeId: 'type', key: 'instore-order-type' }, fields: { orderType: 'in-store-purchase' } });
+      expect(c.custom).toEqual({ type: { typeId: 'type', key: 'cafe-pickup-order-type' }, fields: { isCafePickup: true } });
     }
     h.created = [];
     vi.stubEnv('APP_MODE', 'website');

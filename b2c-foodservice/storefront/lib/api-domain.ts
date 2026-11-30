@@ -46,6 +46,11 @@ export type DomainErrorCode =
   | 'subscription_unavailable'
   | 'version_conflict'
   | 'unsupported_media_type'
+  // Workstream R: the In-store badge photo (D-063).
+  | 'badge_required'
+  | 'badge_upload_unavailable'
+  | 'badge_upload_failed'
+  | 'badge_image_invalid'
   // Workstream T: adopting the assistant's cart as the bag.
   | 'assistant_cart_unusable'
   | 'assistant_session_expired'
@@ -94,6 +99,10 @@ const DOMAIN_MESSAGES: Record<DomainErrorCode, string> = {
   subscription_unavailable: 'That delivery interval is not available',
   version_conflict: 'This subscription changed while you were working. Please try again',
   unsupported_media_type: 'The request must be JSON',
+  badge_required: 'Take a photo of your badge first',
+  badge_upload_unavailable: 'Badge photos cannot be uploaded right now',
+  badge_upload_failed: 'The badge photo could not be uploaded',
+  badge_image_invalid: 'The badge photo must be a JPEG, PNG or WebP image of at most 5 MB',
   assistant_cart_unusable: 'The assistant cart cannot be moved to your bag',
   assistant_session_expired: 'The assistant conversation has ended',
   bundle_requires_preset: 'Choose a preset to add this bundle',

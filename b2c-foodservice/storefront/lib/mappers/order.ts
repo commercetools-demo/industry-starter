@@ -165,8 +165,12 @@ export function returnableUnits(order: Pick<Order, 'lineItems' | 'returnInfo'>):
 }
 
 /** A stored order to the view. Pure: works from the order alone (an order revisited later needs no cart). */
-/** The `orderType` custom field of the In-store companion (D-042), when it holds one of the two known values. */
+/**
+ * The order type of the In-store companion: `isCafePickup = true` (D-063) is an in-store purchase; otherwise the `orderType` field
+ * (D-042) when it holds one of the two known values.
+ */
 export function orderTypeOf(custom: Pick<NonNullable<Order['custom']>, 'fields'> | undefined): 'in-store-purchase' | 'online' | null {
+  if (custom?.fields?.['isCafePickup'] === true) return 'in-store-purchase';
   const v = custom?.fields?.['orderType'];
   return v === 'in-store-purchase' || v === 'online' ? v : null;
 }

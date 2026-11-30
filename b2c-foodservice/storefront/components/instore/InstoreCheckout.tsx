@@ -2,9 +2,11 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import BadgeCapture from '@/components/instore/BadgeCapture';
 import InstoreBottomBar from '@/components/instore/InstoreBottomBar';
 import { useScanner } from '@/components/instore/scan/scanner-context';
 import Icon from '@/components/ui/Icon';
+import { ApiError } from '@/hooks/fetcher';
 import { useCart } from '@/hooks/useCart';
 import { useInstoreOrder } from '@/hooks/useInstoreOrder';
 import { Link, useRouter } from '@/i18n/routing';
@@ -53,7 +55,7 @@ function Step({ n, title, hint }: { n: number; title: string; hint: string }) {
 
 /**
  * The In-store checkout (D-062): the booth order is free, so there is no payment. The shopper says who the order is for (a name, or
- * a badge scan, which is a placeholder until a reader exists) and how to tell them it is ready (email or phone); the server turns
+ * a photo of their badge, taken with the phone's camera and uploaded, D-063) and how to tell them it is ready (email or phone); the server turns
  * the bag into an order. The totals show "Free" with the real price struck through (display only: the order keeps its real prices).
  */
 export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | null }) {
@@ -70,7 +72,7 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
   const [notify, setNotify] = useState<Notify>('email');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<null | 'generic' | 'badge'>(null);
 
   if (isLoading) return <div role="status" aria-label={tb('loading')} className="m-4 h-40 animate-pulse rounded-card bg-canvas-2" />;
   if (!cart || cart.lines.length === 0) {
@@ -91,7 +93,7 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
   const hint = !whoOk ? (who === 'name' ? t('hint.name') : t('hint.badge')) : !notifyOk ? (notify === 'email' ? t('hint.email') : t('hint.phone')) : t('hint.blocked');
 
   const submit = async () => {
-    setFailed(false);
+    setFailed(null);
     const form: InstoreOrderForm = {
       who: who === 'name' ? { mode: 'name', name } : { mode: 'badge' },
       notify: notify === 'email' ? { mode: 'email', email } : { mode: 'phone', phone },
@@ -99,8 +101,11 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
     try {
       const orderId = await place(form);
       router.push(`/checkout/confirmation/${orderId}`);
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'badge_required') {
+        setBadge(false);
+        setFailed('badge');
+      } else setFailed('generic');
     }
   };
 
@@ -157,24 +162,11 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
             {t('who.nameLabel')}
             <input className={inputClass} type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('who.namePlaceholder')} />
           </label>
-        ) : badge ? (
-          <div className="flex min-h-16 items-center gap-3 rounded-field bg-[var(--instore-green-bg)] px-3.5 py-2.5 text-[14px]">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill bg-[var(--instore-green)] text-surface">
-              <Icon name="check" size={18} />
-            </span>
-            <b>{t('who.badgeDone')}</b>
-          </div>
-        ) : (
-          // Placeholder: a real badge reader replaces this button; it only marks the badge as scanned for now.
-          <button
-            type="button"
-            onClick={() => setBadge(true)}
-            className="flex min-h-16 items-center justify-center gap-2.5 rounded-field border-[1.5px] border-dashed border-accent bg-[color:color-mix(in_srgb,var(--accent)_12%,var(--canvas))] text-[16px] font-bold text-accent-press"
-          >
-            <Icon name="barcode" size={22} />
-            {t('who.badgeScan')}
-          </button>
-        )}
+        ) : null}
+        {/* Kept mounted while "name" is chosen, so switching back still shows the photo that is on the bag. */}
+        <div hidden={who !== 'badge'}>
+          <BadgeCapture onChange={setBadge} />
+        </div>
       </section>
 
       <section className="flex flex-col gap-3" aria-label={t('notify.title')}>
@@ -202,7 +194,7 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
 
       {failed ? (
         <p role="alert" data-testid="checkout-error" className="m-0 rounded-field bg-canvas-2 px-4 py-3 text-[14.5px] font-medium">
-          {t('error')}
+          {failed === 'badge' ? t('badge.required') : t('error')}
         </p>
       ) : null}
 

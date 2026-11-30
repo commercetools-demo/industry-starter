@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 /** Every server-only value named in .env.example (names only; the test below keeps this list in step with the file). */
 export const SECRET_NAMES = [
   'CTP_CLIENT_SECRET', 'CTP_CLIENT_ID', 'SESSION_SECRET', 'CTP_REVIEWS_CLIENT_ID', 'CTP_REVIEWS_CLIENT_SECRET',
-  'DEMO_LOGIN_PASSWORD', 'CONTACT_WEBHOOK_URL', 'CONTACT_WEBHOOK_TOKEN', 'FEEDBACK_WEBHOOK_URL',
+  'DEMO_LOGIN_PASSWORD', 'CONTACT_WEBHOOK_URL', 'CONTACT_WEBHOOK_TOKEN', 'FEEDBACK_WEBHOOK_URL', 'BADGE_UPLOAD_URL', 'BADGE_UPLOAD_TOKEN',
   'ANTHROPIC_API_KEY',
 ];
 const MIN_LENGTH = 8;

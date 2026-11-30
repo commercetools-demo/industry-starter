@@ -79,6 +79,12 @@ describe('GET /api/cart/count', () => {
       expect(await (await call()).json()).toEqual({ count: 3 });
     });
 
+    it('a cafe pickup cart (cafe-pickup-order-type, D-063) is no cart for the website either', async () => {
+      jar.store.set(SESSION_COOKIE, await createSessionToken({ cartId: 'c1' }));
+      cart.get.mockResolvedValue({ body: { ...instoreCart, custom: { type: { typeId: 'type', id: 't3', obj: { key: 'cafe-pickup-order-type' } }, fields: { isCafePickup: true } } } });
+      expect(await (await call()).json()).toEqual({ count: 0 });
+    });
+
     it('a cart with another custom type is the shopper\'s cart', async () => {
       jar.store.set(SESSION_COOKIE, await createSessionToken({ cartId: 'c1' }));
       cart.get.mockResolvedValue({ body: { ...instoreCart, custom: { type: { typeId: 'type', id: 't2', obj: { key: 'other' } } } } });

@@ -125,6 +125,12 @@ describe('mapOrder orderType (workstream R)', () => {
     expect(view(ctOrder(custom('in-store-purchase')), 'en-US', NOW).orderType).toBe('in-store-purchase');
     expect(view(ctOrder(custom('online')), 'en-US', NOW).orderType).toBe('online');
   });
+  it('a cafe pickup order (isCafePickup, D-063) is an in-store purchase, with no orderType field needed', () => {
+    const order = ctOrder({ custom: { type: { typeId: 'type', id: 't' }, fields: { isCafePickup: true, badgeImageUrl: 'https://x/b.jpg' } } });
+    const v = view(order, 'en-US', NOW);
+    expect(v.orderType).toBe('in-store-purchase');
+    expect(JSON.stringify(v)).not.toContain('https://x/b.jpg');
+  });
   it('leaves it out for an unknown value and for an order without custom fields', () => {
     expect('orderType' in view(ctOrder({ custom: { type: { typeId: 'type', id: 't' }, fields: { orderType: 'x' } } }), 'en-US', NOW)).toBe(false);
     expect('orderType' in view(ctOrder(), 'en-US', NOW)).toBe(false);

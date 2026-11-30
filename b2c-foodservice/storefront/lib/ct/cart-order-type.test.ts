@@ -16,7 +16,7 @@ vi.mock('@/lib/ct/client', () => ({
         get: () => ({
           execute: async () => {
             if (ct.typeMissing) throw Object.assign(new Error('nf'), { statusCode: 404 });
-            return { body: { id: 'type-1' } };
+            return { body: { id: 'type-1', fieldDefinitions: [{ name: 'isCafePickup' }, { name: 'badgeImageUrl' }] } };
           },
         }),
       }),
@@ -41,7 +41,7 @@ vi.mock('@/lib/ct/client', () => ({
             let lines = c.lineItems;
             for (const a of body.actions) {
               if (a.action === 'setCustomType') custom = { type: { typeId: 'type', id: 'type-1' }, fields: a.fields };
-              if (a.action === 'setCustomField') custom = { ...(custom as object), fields: { orderType: a.value } };
+              if (a.action === 'setCustomField') custom = { ...(custom as object), fields: { isCafePickup: a.value } };
               if (a.action === 'addLineItem') {
                 lines = [...lines, { id: `li-${lines.length + 1}`, quantity: a.quantity, variant: { sku: a.sku }, productId: 'p-1', name: { 'en-US': 'x' }, productSlug: { 'en-US': 'x' }, price: { value: { centAmount: 100, currencyCode: 'USD' } }, totalPrice: { centAmount: 100, currencyCode: 'USD' } }];
               }
@@ -67,7 +67,7 @@ import { resetOrderTypeCache } from './order-type';
 
 const market = { country: 'US', currency: 'USD', locale: 'en-US' };
 const input = { sku: 'MCF-POD-EMBER-10', quantity: 1, fulfilment: 'delivery' as const };
-const MINE = { type: { typeId: 'type', key: 'instore-order-type' }, fields: { orderType: 'in-store-purchase' } };
+const MINE = { type: { typeId: 'type', key: 'cafe-pickup-order-type' }, fields: { isCafePickup: true } };
 let warn: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
@@ -106,7 +106,7 @@ describe('The cart carries the order type in the In-store companion (D-042)', ()
   it('a cart with our type and another value gets setCustomField', async () => {
     ct.carts.set('cart-old', {
       id: 'cart-old', version: 4, cartState: 'Active', lineItems: [], totalPrice: { centAmount: 0, currencyCode: 'USD' }, anonymousId: 'a1',
-      custom: { type: { typeId: 'type', id: 'type-1' }, fields: { orderType: 'online' } },
+      custom: { type: { typeId: 'type', id: 'type-1' }, fields: { isCafePickup: false } },
     });
     await addLine({ anonymousId: 'a1', cartId: 'cart-old' }, market, input);
     expect(ct.updates[0]?.actions.map((a) => a.action)).toEqual(['addLineItem', 'setCustomField']);

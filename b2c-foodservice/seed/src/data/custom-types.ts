@@ -61,6 +61,15 @@ export const typeDrafts: TypeDraft[] = [
       },
     ],
   },
+  // Café pickup order type (workstream R, D-063): the key is the owner's. Every In-store cart carries it with `isCafePickup = true`;
+  // `badgeImageUrl` is the uploaded badge photo of a badge order. Cart and order: the order inherits the cart's fields.
+  {
+    key: K.typeCafePickupOrder, name: ls('Café pickup order type'), resourceTypeIds: ['order', 'cart'],
+    fieldDefinitions: [
+      { name: 'isCafePickup', label: ls('Café pickup'), required: false, type: { name: 'Boolean' }, inputHint: 'SingleLine' },
+      str('badgeImageUrl', 'Badge image URL'),
+    ],
+  },
   // Review type (workstream M): set by the storefront when a review is written; seeded reviews carry no custom fields.
   {
     key: K.typeReview, name: ls('Malva review'), resourceTypeIds: ['review'],

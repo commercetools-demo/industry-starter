@@ -43,6 +43,8 @@ export const K = {
   typeReview: 'mcf-review',
   /** Owner-named key (R, D-043): no `mcf-` prefix, so it is a contract key. */
   typeInstoreOrder: 'instore-order-type',
+  /** Owner-named key (R, D-063): the In-store cart and order type since D-063; replaces `instore-order-type` on new carts. */
+  typeCafePickupOrder: 'cafe-pickup-order-type',
   orderOrdered: 'mcf-order-ordered',
   orderPreparing: 'mcf-order-preparing',
   orderReady: 'mcf-order-ready-for-collection',
@@ -65,7 +67,7 @@ export const K = {
  */
 export const CONTRACT_KEYS: readonly string[] = [
   K.orderOrdered, K.orderPreparing, K.orderReady, K.orderCollected,
-  K.typeLine, K.typeStore, K.typeReview, K.typeInstoreOrder,
+  K.typeLine, K.typeStore, K.typeReview, K.typeInstoreOrder, K.typeCafePickupOrder,
 ];
 
 /** Deterministic 32-bit hash (FNV-1a). All "random looking" seed values derive from it so every run is identical. */

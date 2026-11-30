@@ -23,7 +23,7 @@ describe('Multibrand seed', () => {
     const brand = line?.fieldDefinitions?.find((f) => f.name === 'brand');
     expect(brand?.type).toMatchObject({ name: 'Enum' });
     expect(((brand?.type as { values: { key: string }[] }).values).map((v) => v.key)).toEqual([...BRAND_VALUES]);
-    expect(typeDrafts.map((t) => t.key).sort()).toEqual(['instore-order-type', 'mcf-line-fulfilment', 'mcf-review', 'mcf-store']);
+    expect(typeDrafts.map((t) => t.key).sort()).toEqual(['cafe-pickup-order-type', 'instore-order-type', 'mcf-line-fulfilment', 'mcf-review', 'mcf-store']);
   });
 
   it('adds brand to a type that lacks it (update, not a new type)', async () => {
