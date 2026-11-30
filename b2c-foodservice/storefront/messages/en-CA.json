@@ -1893,9 +1893,7 @@
         "name": "Enter my name",
         "badge": "Scan my badge",
         "nameLabel": "Your name",
-        "namePlaceholder": "e.g. Sam Rivera",
-        "badgeScan": "Hold badge to camera",
-        "badgeDone": "Badge scanned"
+        "namePlaceholder": "e.g. Sam Rivera"
       },
       "notify": {
         "title": "How do we tell you it's ready?",
@@ -1906,7 +1904,7 @@
       },
       "hint": {
         "name": "Enter your name to continue",
-        "badge": "Scan your badge to continue",
+        "badge": "Take a photo of your badge to continue",
         "email": "Enter a valid email to continue",
         "phone": "Enter a valid phone number to continue",
         "blocked": "Something in your bag needs attention"
@@ -1915,7 +1913,19 @@
       "placing": "Placing your order…",
       "error": "We couldn't place your order. Please try again.",
       "barLabel": "Place your order",
-      "scanAnother": "Scan another item"
+      "scanAnother": "Scan another item",
+      "badge": {
+        "take": "Take a photo of your badge",
+        "retake": "Retake",
+        "uploading": "Uploading your badge…",
+        "done": "Badge photo saved",
+        "failed": "We couldn't upload the photo. Please retake it.",
+        "unavailable": "Badge photos are not available right now. Please enter your name instead.",
+        "invalid": "That photo could not be used. Please retake it.",
+        "required": "Please take a photo of your badge before placing the order.",
+        "previewAlt": "Your badge photo",
+        "note": "The photo is stored with your order so our barista knows who it is for."
+      }
     },
     "confirmation": {
       "title": "Your coffee is being prepared",

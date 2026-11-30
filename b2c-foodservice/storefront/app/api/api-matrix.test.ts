@@ -50,6 +50,7 @@ const TABLE: Record<string, 'customer' | 'session' | 'public' | 'owner-or-guest'
   'faq-feedback': 'public',
   gate: 'public',
   health: 'dev',
+  'instore/badge': 'session',
   'instore/scan': 'session',
   newsletter: 'public',
   orders: 'customer',
