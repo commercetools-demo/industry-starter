@@ -3,7 +3,8 @@
 import { useCallback, useState } from 'react';
 import { useSWRConfig } from 'swr';
 import { ApiError, fetchJson } from '@/hooks/fetcher';
-import { KEY_CART, KEY_CART_COUNT } from '@/lib/cache-keys';
+import { invalidateCart } from '@/hooks/useCart';
+import { KEY_CART_COUNT } from '@/lib/cache-keys';
 import type { CartSummary } from '@/lib/types';
 
 export interface AddToCartInput {
@@ -38,7 +39,7 @@ export function useAddToCart() {
         });
         // The response is a CartSummary; the full cart (drawer, page) is read again, the badge is set at once.
         await Promise.all([
-          mutate(KEY_CART),
+          invalidateCart(mutate),
           mutate(KEY_CART_COUNT, { count: res.cart.count }, { revalidate: false }),
         ]);
         return res.cart;

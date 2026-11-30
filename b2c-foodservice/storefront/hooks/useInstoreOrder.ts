@@ -4,7 +4,8 @@ import { useCallback, useState } from 'react';
 import { useSWRConfig } from 'swr';
 import { fetchJson } from '@/hooks/fetcher';
 import type { InstoreOrderForm } from '@/lib/checkout/instore-form';
-import { KEY_CART, KEY_CART_COUNT } from '@/lib/cache-keys';
+import { invalidateCart } from '@/hooks/useCart';
+import { KEY_CART_COUNT } from '@/lib/cache-keys';
 
 /** Places the In-store order without payment (D-062): `POST /api/checkout/free`. Resolves to the order id and empties the bag in the caches. */
 export function useInstoreOrder() {
@@ -19,7 +20,8 @@ export function useInstoreOrder() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(form),
         });
-        await Promise.all([mutate(KEY_CART, { cart: null }, { revalidate: false }), mutate(KEY_CART_COUNT, { count: 0 }, { revalidate: false })]);
+        // The bag became the order: forget the cached one (not `{ cart: null }`, which would hide the next bag from the bag page).
+        await Promise.all([invalidateCart(mutate), mutate(KEY_CART_COUNT, { count: 0 }, { revalidate: false })]);
         return res.orderId;
       } finally {
         setBusy(false);

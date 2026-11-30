@@ -130,7 +130,8 @@ describe('assistant cart updates', () => {
     await userEvent.click(screen.getByText('open'));
     await waitFor(() => expect(screen.getByTestId('state').textContent).toContain('ready'));
     await userEvent.click(screen.getByText('send'));
-    await waitFor(() => expect(mutateSpy).toHaveBeenCalledWith('cart'));
+    // The cached bag is dropped and read again (`invalidateCart`), so a bag page opened later shows the new lines.
+    await waitFor(() => expect(mutateSpy).toHaveBeenCalledWith('cart', undefined, { revalidate: true }));
     expect(mutateSpy).toHaveBeenCalledWith('cart-count');
   });
 });

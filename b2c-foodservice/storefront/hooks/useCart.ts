@@ -1,9 +1,19 @@
 'use client';
 
-import useSWR from 'swr';
+import useSWR, { type ScopedMutator } from 'swr';
 import { jsonFetcher } from '@/hooks/fetcher';
 import { KEY_CART } from '@/lib/cache-keys';
 import type { Cart } from '@/lib/types';
+
+/**
+ * After a write whose answer is not the full cart: drop the cached cart, and read it again wherever it is shown. A bare
+ * `mutate(KEY_CART)` only re-reads mounted readers; with none mounted (the bag page is not open) the old value stays in the cache, and
+ * the next page that mounts `useCart` shows it instead of its fresh server `initialCart` (which is only a fallback, and
+ * `revalidateOnMount` is off). Clearing the entry makes that page use its `initialCart`.
+ */
+export function invalidateCart(mutate: ScopedMutator): Promise<unknown> {
+  return mutate(KEY_CART, undefined, { revalidate: true });
+}
 
 /**
  * The shopper's full cart (`null` without one): lines, groups, engine totals, codes, notices (workstream I). Revalidates on
