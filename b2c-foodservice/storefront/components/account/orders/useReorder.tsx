@@ -6,7 +6,8 @@ import { useSWRConfig } from 'swr';
 import SkippedLinesDialog from '@/components/account/SkippedLinesDialog';
 import { useToast } from '@/context/toast';
 import { useOrderActions } from '@/hooks/useOrderActions';
-import { KEY_CART, KEY_CART_COUNT } from '@/lib/cache-keys';
+import { invalidateCart } from '@/hooks/useCart';
+import { KEY_CART_COUNT } from '@/lib/cache-keys';
 import type { ReorderResult } from '@/lib/types';
 
 /**
@@ -25,7 +26,7 @@ export function useReorder(): { reorder: (orderId: string) => Promise<void>; pen
     setPendingId(orderId);
     try {
       const res = await post(orderId);
-      await Promise.all([mutate(KEY_CART_COUNT), mutate(KEY_CART)]);
+      await Promise.all([mutate(KEY_CART_COUNT), invalidateCart(mutate)]);
       const count = res.added.reduce((n, l) => n + l.quantity, 0);
       toast.show(count > 0 ? t('added', { count }) : t('nothingAdded'));
       if (res.skipped.length > 0) setResult(res);

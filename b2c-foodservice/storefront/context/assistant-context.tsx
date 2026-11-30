@@ -6,7 +6,8 @@ import { useDescribeToolCall } from '@/components/assistant/activity';
 import type { AgentEvent, ChatItem } from '@/components/assistant/protocol';
 import { type TurnSource, useAgentTurn } from '@/components/assistant/turn';
 import { assistantApi } from '@/hooks/assistantApi';
-import { KEY_CART, KEY_CART_COUNT } from '@/lib/cache-keys';
+import { invalidateCart } from '@/hooks/useCart';
+import { KEY_CART_COUNT } from '@/lib/cache-keys';
 import { useSWRConfig } from 'swr';
 
 /**
@@ -82,7 +83,7 @@ export function AssistantProvider({ enabled, children }: { enabled: boolean; chi
     const cart = event.data.cart as { item_count?: unknown } | undefined;
     setCartCount(typeof cart?.item_count === 'number' ? cart.item_count : 0);
     // The assistant changed the shopper's bag: refresh the bag and the header badge. The mini cart is NOT opened (T-36).
-    void mutate(KEY_CART);
+    void invalidateCart(mutate);
     void mutate(KEY_CART_COUNT);
   }, [mutate]);
   const turn = useAgentTurn(source, {

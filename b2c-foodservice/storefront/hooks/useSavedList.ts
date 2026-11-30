@@ -5,7 +5,8 @@ import { useSWRConfig } from 'swr';
 import { fetchJson } from '@/hooks/fetcher';
 import { useAccount } from '@/hooks/useAccount';
 import { useAccountSwr } from '@/hooks/useAccountSwr';
-import { KEY_CART, KEY_CART_COUNT, keySavedItemsView } from '@/lib/cache-keys';
+import { invalidateCart } from '@/hooks/useCart';
+import { KEY_CART_COUNT, keySavedItemsView } from '@/lib/cache-keys';
 import type { SavedAddAllResult, SavedList } from '@/lib/types';
 
 const post = <T,>(url: string, body?: unknown): Promise<T> =>
@@ -27,7 +28,7 @@ export function useSavedList() {
   /** One call per saved product on the server; the list stays as it is. The bag and its badge are refreshed. */
   const addAll = useCallback(async (): Promise<SavedAddAllResult> => {
     const res = await post<SavedAddAllResult>('/api/shopping-lists/add-to-cart');
-    await Promise.all([mutate(KEY_CART_COUNT), mutate(KEY_CART)]);
+    await Promise.all([mutate(KEY_CART_COUNT), invalidateCart(mutate)]);
     return res;
   }, [mutate]);
 

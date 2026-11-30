@@ -3,7 +3,8 @@
 import { useCallback } from 'react';
 import { useSWRConfig } from 'swr';
 import { ApiError } from '@/hooks/fetcher';
-import { KEY_ACCOUNT, KEY_CART, KEY_CART_COUNT, USER_SCOPED_KEYS } from '@/lib/cache-keys';
+import { invalidateCart } from '@/hooks/useCart';
+import { KEY_ACCOUNT, KEY_CART_COUNT, USER_SCOPED_KEYS } from '@/lib/cache-keys';
 import { useRouter } from '@/i18n/routing';
 import type { AppCustomer, AuthCart, RuleId } from '@/lib/types';
 
@@ -65,7 +66,7 @@ export function useAuthActions() {
     async (result: AuthResult) => {
       await mutate(KEY_ACCOUNT, { customer: result.customer }, { revalidate: false });
       // The merged bag may differ from the guest bag: refresh the full cart (workstream I) and the badge.
-      await Promise.all([mutate(KEY_CART_COUNT), mutate(KEY_CART)]);
+      await Promise.all([mutate(KEY_CART_COUNT), invalidateCart(mutate)]);
       return result;
     },
     [mutate],
