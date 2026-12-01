@@ -71,3 +71,14 @@ export async function reconcileMarket(
   if (marketCookie !== urlLocale) cookies.push({ name: LOCALE_COOKIE, value: urlLocale, maxAge: MARKET_MAX_AGE });
   return cookies.length > 0 ? { cookies } : null;
 }
+
+/** The `customerId` claim of a valid session cookie; undefined for a guest, a missing, tampered or expired cookie (X1-07). */
+export async function sessionCustomerId(sessionToken: string | undefined): Promise<string | undefined> {
+  if (!sessionToken || !process.env.SESSION_SECRET) return undefined;
+  try {
+    const { payload } = await jwtVerify(sessionToken, secretKey(), { algorithms: ['HS256'] });
+    return typeof payload.customerId === 'string' ? payload.customerId : undefined;
+  } catch {
+    return undefined;
+  }
+}

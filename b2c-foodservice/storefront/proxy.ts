@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { instoreRedirect, isInstore } from '@/lib/app-mode';
 import { BRAND_HEADER, DEFAULT_BRAND, isBrandSlug } from '@/lib/brands';
-import { reconcileMarket } from '@/lib/session-reconcile';
+import { SHOPPER_COOKIE, encodeShopperCookie, shopperCookieOptions } from '@/lib/cil/shopper-cookie';
+import { upkeepShopperCookie } from '@/lib/cil/shopper-upkeep';
+import { parseCilDomains } from '@/lib/cil/urls';
+import { reconcileMarket, sessionCustomerId } from '@/lib/session-reconcile';
 import { COUNTRY_CONFIG, DEFAULT_LOCALE, LOCALE_COOKIE } from '@/lib/utils';
 
 const LOCALES = Object.keys(COUNTRY_CONFIG);
@@ -20,6 +23,13 @@ function mayWriteCookies(request: NextRequest): boolean {
   if (/prefetch/i.test(h.get('sec-purpose') ?? '') || h.get('purpose') === 'prefetch') return false;
   const dest = h.get('sec-fetch-dest');
   return dest === null || dest === 'document' || dest === 'iframe';
+}
+function cilSessionOn(): boolean {
+  try {
+    return parseCilDomains(process.env.CIL_DOMAINS).includes('session');
+  } catch {
+    return false;
+  }
 }
 // A first path segment shaped like a locale, for example fr-FR or de.
 const LOCALE_SHAPE = /^[a-z]{2}(-[A-Z]{2})?$/;
@@ -87,6 +97,25 @@ export async function proxy(request: NextRequest) {
       request.cookies.get(LOCALE_COOKIE)?.value,
     );
     for (const c of reconciled?.cookies ?? []) request.cookies.set(c.name, c.value);
+    // Companion CIL session upkeep (X1-07): page loads only, and only when the `session` domain is on. At most one CIL call.
+    let shopperUpkeep: Awaited<ReturnType<typeof upkeepShopperCookie>> = null;
+    let shopperValue = '';
+    const shopperCookie = request.cookies.get(SHOPPER_COOKIE)?.value;
+    if (shopperCookie && mayWriteCookies(request) && cilSessionOn()) {
+      const market = COUNTRY_CONFIG[first as keyof typeof COUNTRY_CONFIG];
+      shopperUpkeep = await upkeepShopperCookie({
+        cookieValue: shopperCookie,
+        secret: process.env.SESSION_SECRET ?? '',
+        sessionCustomerId: await sessionCustomerId(request.cookies.get('malva-session')?.value),
+        urlMarket: { locale: market.locale, currency: market.currency, country: market.country },
+      }).catch(() => null);
+      if (shopperUpkeep?.delete) request.cookies.delete(SHOPPER_COOKIE);
+      if (shopperUpkeep?.set) {
+        // The render of this request sees the new token and market too (like the session cookies above).
+        shopperValue = await encodeShopperCookie(shopperUpkeep.set, process.env.SESSION_SECRET ?? '');
+        request.cookies.set(SHOPPER_COOKIE, shopperValue);
+      }
+    }
     // Forward on the request too, so server components read the locale (next-intl) and the brand.
     const headers = new Headers(request.headers);
     headers.set(LOCALE_HEADER, first);
@@ -102,6 +131,10 @@ export async function proxy(request: NextRequest) {
         maxAge: c.maxAge,
         secure: process.env.NODE_ENV === 'production',
       });
+    }
+    if (shopperUpkeep?.delete) response.cookies.set(SHOPPER_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0, secure: process.env.NODE_ENV !== 'development' });
+    if (shopperUpkeep?.set) {
+      response.cookies.set(SHOPPER_COOKIE, shopperValue, shopperCookieOptions(shopperUpkeep.set.exp, Math.floor(Date.now() / 1000)));
     }
     return response;
   }

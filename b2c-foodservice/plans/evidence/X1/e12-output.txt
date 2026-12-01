@@ -1,0 +1,31 @@
+## 2. anonymous, then refresh
+mint anonymous: status 200 fields [token,expires_in,identity] expires_in 10799 anonymous
+token bytes (anonymous): 1292
+refresh {grant_type:refresh} + Bearer: status 200 fields [token,expires_in,identity] expires_in 172800 anonymous
+  new token is a different string: true
+  old token still works for viewer: 200 | new token: 200
+refresh {grant_type:refresh_token, token}: status 400 fields [error,error_description]  
+  error body keys: [ 'error', 'error_description' ] message: "unsupported_grant_type"
+refresh {grant_type:refresh, token} no auth: status 401 fields [error,error_description]  
+  error body keys: [ 'error', 'error_description' ] message: "invalid_token"
+refresh {grant_type:refresh, refresh_token} + Bearer: status 200 fields [token,expires_in,identity] expires_in 172800 anonymous
+  new token is a different string: true
+  old token still works for viewer: 200 | new token: 200
+working refresh form: refresh {grant_type:refresh} + Bearer
+
+## 3. customer, then refresh
+customer sign-in: status 200 fields [token,expires_in,identity] expires_in 172799 customer
+token bytes (customer): 1356
+customer refresh {grant_type:refresh} + Bearer: status 200 fields [token,expires_in,identity] expires_in 172800 customer
+
+## 6. password grant without the anonymous bearer
+password without bearer: status 200 fields [token,expires_in,identity] expires_in 172799 customer
+
+## 5. revoke, then refresh and query
+DELETE /session status 204
+refresh after revoke: status 401 fields [error,error_description]  
+viewer after revoke status 200
+
+## 7. PATCH, old token still works?
+PATCH: status 200 fields [token,expires_in,identity] expires_in 10799 anonymous
+old token viewer status 200 | new token 200

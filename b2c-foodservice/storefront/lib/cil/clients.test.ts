@@ -3,7 +3,7 @@ import { parse } from 'graphql';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import { cilQuery } from '@/lib/cil/graphql';
 import { CilError } from '@/lib/cil/errors';
-import { mintAnonymous, patchPresentment, revokeSession, signInWithPassword } from '@/lib/cil/identity';
+import { mintAnonymous, patchPresentment, refreshSession, revokeSession, signInWithPassword } from '@/lib/cil/identity';
 
 const DOC = parse('query CilViewer($x: String) { viewer { locale } }') as TypedDocumentNode<{ viewer: { locale: string } }, { x?: string }>;
 const MARKET = { locale: 'en-US', currency: 'USD', country: 'US' };
@@ -138,6 +138,17 @@ describe('identity', () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(init.method).toBe('PATCH');
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer a1');
+  });
+
+  it('refreshSession sends the documented refresh request', async () => {
+    fetchMock.mockResolvedValue(json({ token: 'r2', expires_in: 172800, identity: 'customer' }));
+    const s = await refreshSession('old-tok');
+    expect(s.token).toBe('r2');
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://auth.integration-layer.us-central1.gcp.commercetools.com/p/main/session');
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer old-tok');
+    expect(JSON.parse(init.body as string)).toEqual({ grant_type: 'refresh' });
   });
 
   it('revokeSession never throws', async () => {

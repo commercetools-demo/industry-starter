@@ -1,11 +1,12 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { domainError } from '@/lib/api-domain';
+import { startShopperSession } from '@/lib/cil/shopper';
 import { sessionFromLogin } from '@/lib/auth/session-customer';
 import { signIn, type SignInResult } from '@/lib/ct/auth';
 import { toAppCustomer, toAuthCart } from '@/lib/mappers/customer';
 import { hashKey, rateLimit } from '@/lib/rate-limit';
-import { createSessionToken, setSessionCookie, type Session } from '@/lib/session';
+import { createSessionToken, getMarket, setSessionCookie, type Session } from '@/lib/session';
 
 const TEN_MINUTES = 10 * 60 * 1000;
 const ONE_HOUR = 60 * 60 * 1000;
@@ -62,5 +63,8 @@ export async function signInAndRespond(email: string, password: string, session:
     if (isCredentialFailure(e)) return domainError('invalid_credentials', 401);
     throw e;
   }
-  return signedInResponse(result, session);
+  const res = await signedInResponse(result, session);
+  // Companion CIL session (X1, DX-02): only after the platform accepted the credentials. Never changes the answer.
+  const market = await getMarket();
+  return startShopperSession(res, { email, password, customerId: result.customer.id, market });
 }

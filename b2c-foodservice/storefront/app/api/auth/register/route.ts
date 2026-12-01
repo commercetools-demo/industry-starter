@@ -4,6 +4,7 @@ import { GUEST_EMAIL_COOKIE } from '@/lib/auth/guest-email';
 import { isEmailShape } from '@/lib/auth/email-shape';
 import { isCredentialFailure, limitRegister, signedInResponse } from '@/lib/auth/login-flow';
 import { validatePassword } from '@/lib/auth/password-policy';
+import { startShopperSession } from '@/lib/cil/shopper';
 import { createCustomer, signIn } from '@/lib/ct/auth';
 import { getMarket, getSession } from '@/lib/session';
 
@@ -45,5 +46,6 @@ export const POST = handle('/api/auth/register', async (req) => {
   const res = await signedInResponse(result, session, 201);
   // The guest-order email prefill (set by checkout) has done its job; only a route can remove the cookie.
   res.cookies.set(GUEST_EMAIL_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0, secure: process.env.NODE_ENV === 'production' });
+  await startShopperSession(res, { email, password, customerId: result.customer.id, market });
   return res;
 });

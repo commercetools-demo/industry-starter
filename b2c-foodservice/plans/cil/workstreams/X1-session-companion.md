@@ -102,7 +102,7 @@ Rules:
 
 ## 5. Tasks
 
-- [ ] **X1-00 Spike: session lifetime and refresh (Dev 4, wave 1).** [SKILL: commercetools-integration-layer]
+- [x] **X1-00 Spike: session lifetime and refresh (Dev 4, wave 1).** [SKILL: commercetools-integration-layer]
   - Write `experiments/cil/e12-session-refresh.mjs`, reusing `lib.mjs` and the sign-in snippet of `e05`. It must not print tokens or passwords. For each step it prints the status, the **names** of the response fields and `expires_in`:
     1. Read the CIL docs page `hosts-and-authorization` (https://docs.commercetools.com/commerce-integration-layer/hosts-and-authorization) and write down the exact refresh request.
     2. Mint anonymous, then refresh at once. Does `expires_in` start again at about 10,800?
@@ -117,7 +117,7 @@ Rules:
   - Write the answer to Q-X-8 in `../QUESTIONS.md`, and correct `refreshSession` in `lib/cil/identity.ts` if X0 guessed the request wrong (send the change to Dev 1).
   - **Size check.** If the customer token is longer than 3,000 bytes, write `Q-X-<next>`: the signed cookie must stay under 4,096 bytes.
 
-- [ ] **X1-01 Cookie codec.** Write `lib/cil/shopper-cookie.ts` (section 3).
+- [x] **X1-01 Cookie codec.** Write `lib/cil/shopper-cookie.ts` (section 3).
   - Tests:
     - `'a cookie round-trips'`
     - `'a tampered cookie decodes to null'`
@@ -125,9 +125,9 @@ Rules:
     - `'maxAge is the remaining lifetime and never negative'`
     - `'secure is false only in development'`
 
-- [ ] **X1-02 Refresh request.** Align `refreshSession` with the X1-00 result. Add `'refreshSession sends the documented refresh request'` to `lib/cil/identity.test.ts`.
+- [x] **X1-02 Refresh request.** Align `refreshSession` with the X1-00 result. Add `'refreshSession sends the documented refresh request'` to `lib/cil/identity.test.ts`.
 
-- [ ] **X1-03 `lib/cil/shopper.ts`.** Implement section 3. Merge this task on its own as soon as it passes, and tell Dev 4.
+- [x] **X1-03 `lib/cil/shopper.ts`.** Implement section 3. Merge this task on its own as soon as it passes, and tell Dev 4.
   - Tests:
     - `'a guest gets CilSkip no_session'`
     - `'the session domain switched off gives CilSkip no_session'`
@@ -140,24 +140,24 @@ Rules:
     - `'syncShopperMarket patches presentment and rewrites the market'`
     - `'syncShopperMarket deletes the cookie when the patch fails'`
 
-- [ ] **X1-04 Login and demo login.** Call `startShopperSession` in `signInAndRespond` (D1). Do not change its signature; it already receives `email` and `password`.
+- [x] **X1-04 Login and demo login.** Call `startShopperSession` in `signInAndRespond` (D1). Do not change its signature; it already receives `email` and `password`.
   - Tests in `lib/auth/login-flow.test.ts` (or the existing route tests; reuse `test/fake-carts.ts` if they do):
     - `'a successful sign-in also sets malva-cil'`
     - `'a wrong password makes no CIL call'`
     - `'sign-in succeeds with the same body when CIL is down'`
     - `'the password never appears in a log line'` (spy on every `console` method and assert on all arguments)
 
-- [ ] **X1-05 Registration.** Call `startShopperSession` in `app/api/auth/register/route.ts` after `signedInResponse`.
+- [x] **X1-05 Registration.** Call `startShopperSession` in `app/api/auth/register/route.ts` after `signedInResponse`.
   - Tests:
     - `'registration also sets malva-cil'`
     - `'a refused registration makes no CIL call'`
 
-- [ ] **X1-06 Logout.** Call `endShopperSession` in `app/api/auth/logout/route.ts`.
+- [x] **X1-06 Logout.** Call `endShopperSession` in `app/api/auth/logout/route.ts`.
   - Tests:
     - `'logout deletes malva-cil and revokes the session'`
     - `'logout succeeds when revoke fails'`
 
-- [ ] **X1-07 Upkeep in `proxy.ts`** (D2). Put the logic in a testable module `lib/cil/shopper-upkeep.ts` with `upkeepShopperCookie(input): Promise<{ set?: ShopperCookie; delete?: true } | null>`. It is **proxy-safe** (X0 section 3.1a): it imports only `identity.ts`, `shopper-cookie.ts` and `errors.ts`; the signing secret and the session's `customerId` come in through `input`. `proxy.ts` only calls it and writes the cookie. If X0's proxy-safe test fails on your import, do not add `server-only` anywhere: move the offending code out of the import chain.
+- [x] **X1-07 Upkeep in `proxy.ts`** (D2). Put the logic in a testable module `lib/cil/shopper-upkeep.ts` with `upkeepShopperCookie(input): Promise<{ set?: ShopperCookie; delete?: true } | null>`. It is **proxy-safe** (X0 section 3.1a): it imports only `identity.ts`, `shopper-cookie.ts` and `errors.ts`; the signing secret and the session's `customerId` come in through `input`. `proxy.ts` only calls it and writes the cookie. If X0's proxy-safe test fails on your import, do not add `server-only` anywhere: move the offending code out of the import chain.
   - Tests in `lib/cil/shopper-upkeep.test.ts`:
     - `'no CIL call when the token is not due and the market matches'`
     - `'a due token is refreshed'`
@@ -168,23 +168,23 @@ Rules:
     - `'a refresh slower than 2500 ms is abandoned'` (fake timers)
   - Run the existing `proxy` and `session-reconcile` tests: they must still pass unchanged.
 
-- [ ] **X1-08 Market switch.** Call `syncShopperMarket` in `app/api/session/market/route.ts` (D3).
+- [x] **X1-08 Market switch.** Call `syncShopperMarket` in `app/api/session/market/route.ts` (D3).
   - Tests:
     - `'a market switch patches the CIL presentment'`
     - `'a market switch without malva-cil makes no CIL call'`
     - `'the cart carry-over answer is unchanged'` (`droppedLines` still present)
 
-- [ ] **X1-09 Browser recipe and evidence** (section 7). Update `storefront/AGENTS.md` "CIL (workstreams X)" with two bullets: the companion rule and `getShopperToken`.
+- [x] **X1-09 Browser recipe and evidence** (section 7). Update `storefront/AGENTS.md` "CIL (workstreams X)" with two bullets: the companion rule and `getShopperToken`.
 
 ## 6. Scenarios checklist
 
-- [ ] Sign-in never depends on CIL: `'sign-in succeeds with the same body when CIL is down'`
-- [ ] CIL never sees a wrong password: `'a wrong password makes no CIL call'`
-- [ ] Passwords are never logged: `'the password never appears in a log line'`
-- [ ] A cookie only serves its own customer: `'a cookie for another customer gives CilSkip other_customer'`, `'a cookie for another customer is deleted without a CIL call'`
-- [ ] Pages pay nothing in the common case: `'no CIL call when the token is not due and the market matches'`
-- [ ] Session lost means fallback, not sign-out: `'an unauthenticated refresh deletes the cookie'` (and the app session is untouched)
-- [ ] Market stays in step: `'a market switch patches the CIL presentment'`
+- [x] Sign-in never depends on CIL: `'sign-in succeeds with the same body when CIL is down'`
+- [x] CIL never sees a wrong password: `'a wrong password makes no CIL call'`
+- [x] Passwords are never logged: `'the password never appears in a log line'`
+- [x] A cookie only serves its own customer: `'a cookie for another customer gives CilSkip other_customer'`, `'a cookie for another customer is deleted without a CIL call'`
+- [x] Pages pay nothing in the common case: `'no CIL call when the token is not due and the market matches'`
+- [x] Session lost means fallback, not sign-out: `'an unauthenticated refresh deletes the cookie'` (and the app session is untouched)
+- [x] Market stays in step: `'a market switch patches the CIL presentment'`
 
 ## 7. Browser recipe
 

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { handle, jsonError } from '@/lib/api';
+import { syncShopperMarket } from '@/lib/cil/shopper';
 import { getOwnedCartForRebuild, rebuildCart } from '@/lib/ct/cart';
 import { getStoresForCountry } from '@/lib/ct/channels';
 import { validateMarket } from '@/lib/ct/market';
@@ -59,5 +60,6 @@ export const PUT = handle('/api/session/market', async (req) => {
     cartCarriedOver, droppedLines, droppedCodes,
   };
   const res = setSessionCookie(NextResponse.json(body), await createSessionToken(next));
-  return setMarketCookie(res, target.locale as LocaleKey);
+  setMarketCookie(res, target.locale as LocaleKey);
+  return syncShopperMarket(res, { locale: target.locale, currency: target.currency, country: target.country });
 });
