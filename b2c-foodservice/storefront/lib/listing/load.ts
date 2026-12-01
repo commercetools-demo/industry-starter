@@ -11,7 +11,9 @@ import { getCategoryByKey, getCategoryBySlug, getCategoryTree } from '@/lib/ct/c
 import { getStoresForCountry } from '@/lib/ct/channels';
 import { getListingProjections } from '@/lib/ct/products';
 import { searchProducts, type SearchOutcome } from '@/lib/ct/search';
-import type { SearchContext, SearchScope } from '@/lib/search/build';
+import { searchListingViaCil } from '@/lib/cil/catalog/listing';
+import { withCilFallback } from '@/lib/cil/fallback';
+import type { RawFacet, SearchContext, SearchScope } from '@/lib/search/build';
 import { CATEGORY_ROOTS, FACETS, FACET_BY_NAME, type CategoryRoot } from '@/lib/search/facet-config';
 import { buildFacetGroups, toggled } from '@/lib/search/facets';
 import {
@@ -108,8 +110,51 @@ export async function loadCount(input: { locale: string; brand?: BrandSlug; scop
     if (!category) return { status: 'unknown_scope' };
   }
   const scope: SearchScope = { ...(category ? { categoryId: category.id } : {}), root: rootKeyOf(tree, category), categoryIdByKey: idByKey(tree) };
-  const out = await searchProducts(ctx, scope, params, { limit: 0, withFacets: false });
-  return out.status === 'ok' ? { total: out.total } : { status: 'unsupported_language' };
+  return withCilFallback<{ total: number } | { status: 'unsupported_language' }>(
+    'catalog',
+    async () => {
+      const market = marketForLocale(input.locale);
+      const r = await searchListingViaCil({
+        brand, scope: input.scopeParam === 'shop' ? 'shop' : 'category', ...(category ? { categorySlug: category.slug } : {}), params,
+        summaryCtx: { locale: input.locale, country: market.country, currency: market.currency, categoryName: () => '', categoryIdByKey: {} },
+        ...(ctx.storeChannelId ? { storeChannelId: ctx.storeChannelId } : {}),
+        withFacets: false, countOnly: true,
+      });
+      return { total: r.total };
+    },
+    async () => {
+      const out = await searchProducts(ctx, scope, params, { limit: 0, withFacets: false });
+      return out.status === 'ok' ? { total: out.total } : { status: 'unsupported_language' as const };
+    },
+  );
+}
+
+type ListingPage =
+  | { status: 'ok'; total: number; items: ProductSummary[]; facets: RawFacet[]; page: number; pageCount: number; redirectToPage?: number; facetsFailed: boolean }
+  | { status: 'unsupported_language' };
+
+/** The lib/ct path: Product Search for ids, then projections with the shopper's price. */
+async function loadListingViaCt(
+  ctx: SearchContext,
+  searchScope: SearchScope,
+  params: ListingParams,
+  projectionCtx: Parameters<typeof getListingProjections>[1],
+): Promise<ListingPage> {
+  let outcome: SearchOutcome;
+  let facetsFailed = false;
+  try {
+    outcome = await searchProducts(ctx, searchScope, params, { withFacets: true });
+  } catch (e) {
+    console.error(JSON.stringify({ event: 'listing_facets_failed', status: (e as { statusCode?: number })?.statusCode }));
+    facetsFailed = true;
+    outcome = await searchProducts(ctx, searchScope, params, { withFacets: false });
+  }
+  if (outcome.status === 'unsupported_language') return { status: 'unsupported_language' };
+  if (outcome.redirectToPage) {
+    return { status: 'ok', total: outcome.total, items: [], facets: outcome.facets, page: outcome.page, pageCount: outcome.pageCount, redirectToPage: outcome.redirectToPage, facetsFailed };
+  }
+  const items = await getListingProjections(outcome.ids, { ...projectionCtx, matchedSkus: outcome.matchedSkus });
+  return { status: 'ok', total: outcome.total, items, facets: outcome.facets, page: outcome.page, pageCount: outcome.pageCount, facetsFailed };
 }
 
 export async function loadListing(input: ListingInput): Promise<ListingResult> {
@@ -139,27 +184,31 @@ export async function loadListing(input: ListingInput): Promise<ListingResult> {
     categoryIdByKey: idByKey(tree),
   };
 
-  let outcome: SearchOutcome;
-  let facetsFailed = false;
-  try {
-    outcome = await searchProducts(ctx, searchScope, params, { withFacets: true });
-  } catch (e) {
-    console.error(JSON.stringify({ event: 'listing_facets_failed', status: (e as { statusCode?: number })?.statusCode }));
-    facetsFailed = true;
-    outcome = await searchProducts(ctx, searchScope, params, { withFacets: false });
-  }
-  if (outcome.status === 'unsupported_language') return { kind: 'unsupported_language' };
-  if (outcome.redirectToPage) {
-    return { kind: 'redirect', href: listingHref(basePath, { ...params, page: outcome.redirectToPage }, scope) };
-  }
-  if (scope === 'category' && outcome.total === 0 && activeFilterCount(params) === 0 && !params.q) notFound();
-
   const projectionCtx = {
     locale, country: ctx.country, currency: ctx.currency,
     ...(ctx.storeChannelId ? { storeChannelId: ctx.storeChannelId } : {}),
     categoryName: (ids: string[]) => rootCategoryName(tree, ids),
   };
-  const items = await getListingProjections(outcome.ids, { ...projectionCtx, matchedSkus: outcome.matchedSkus });
+
+  const outcome = await withCilFallback(
+    'catalog',
+    async (): Promise<ListingPage> => {
+      const r = await searchListingViaCil({
+        brand, scope, ...(category ? { categorySlug: category.slug } : {}), params,
+        summaryCtx: { ...projectionCtx, categoryIdByKey: idByKey(tree) },
+        ...(ctx.storeChannelId ? { storeChannelId: ctx.storeChannelId } : {}),
+        withFacets: true,
+      });
+      return { status: 'ok', ...r, facetsFailed: false };
+    },
+    () => loadListingViaCt(ctx, searchScope, params, projectionCtx),
+  );
+  if (outcome.status === 'unsupported_language') return { kind: 'unsupported_language' };
+  const { items, facetsFailed } = outcome;
+  if (outcome.redirectToPage) {
+    return { kind: 'redirect', href: listingHref(basePath, { ...params, page: outcome.redirectToPage }, scope) };
+  }
+  if (scope === 'category' && outcome.total === 0 && activeFilterCount(params) === 0 && !params.q) notFound();
 
   const fmt = (cents: number) => formatMoney(cents, ctx.currency, locale);
   const valueLabel = (facet: string, value: string): string => {
