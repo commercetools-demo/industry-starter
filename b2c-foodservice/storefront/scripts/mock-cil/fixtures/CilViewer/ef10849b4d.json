@@ -1,0 +1,18 @@
+{
+  "request": {
+    "operationName": "CilViewer",
+    "variables": {},
+    "scope": "all",
+    "identity": "anonymous",
+    "market": "en-US"
+  },
+  "response": {
+    "data": {
+      "viewer": {
+        "locale": "en-US",
+        "country": "US",
+        "currency": "USD"
+      }
+    }
+  }
+}

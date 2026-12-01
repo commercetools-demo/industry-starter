@@ -1,0 +1,18 @@
+{
+  "request": {
+    "operationName": "CilViewer",
+    "variables": {},
+    "scope": "all",
+    "identity": "anonymous",
+    "market": "en-CA"
+  },
+  "response": {
+    "data": {
+      "viewer": {
+        "locale": "en-CA",
+        "country": "CA",
+        "currency": "CAD"
+      }
+    }
+  }
+}
