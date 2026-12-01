@@ -1,0 +1,100 @@
+{
+ "product": {
+  "slug": "pod-one",
+  "price": {
+   "amount": "109.65",
+   "currencyCode": "USD"
+  },
+  "priceBeforeDiscount": {
+   "amount": "129.00"
+  },
+  "discountedPrice": {
+   "value": {
+    "amount": "109.65"
+   },
+   "productDiscount": {
+    "name": "Seasonal machine sale",
+    "key": "mcf-discount-seasonal-machines"
+   }
+  },
+  "variants": [
+   {
+    "sku": "MCFMACPOD1BLAM",
+    "price": {
+     "amount": "109.65"
+    },
+    "priceBeforeDiscount": {
+     "amount": "129.00"
+    },
+    "discountedPrice": {
+     "value": {
+      "amount": "109.65"
+     }
+    },
+    "images": [
+     {
+      "url": "https://images.pexels.com/photos/12420819/pexels-photo-12420819.png",
+      "alt": null,
+      "width": 2000,
+      "height": 3000
+     }
+    ]
+   },
+   {
+    "sku": "MCFMACPOD1BLAS",
+    "price": {
+     "amount": "130.81"
+    },
+    "priceBeforeDiscount": {
+     "amount": "153.90"
+    },
+    "discountedPrice": {
+     "value": {
+      "amount": "130.81"
+     }
+    },
+    "images": [
+     {
+      "url": "https://images.pexels.com/photos/12420819/pexels-photo-12420819.png",
+      "alt": null,
+      "width": 2000,
+      "height": 3000
+     }
+    ]
+   },
+   {
+    "sku": "MCFMACPOD1REDM",
+    "price": {
+     "amount": "109.65"
+    },
+    "priceBeforeDiscount": {
+     "amount": "129.00"
+    },
+    "discountedPrice": {
+     "value": {
+      "amount": "109.65"
+     }
+    },
+    "images": [
+     {
+      "url": "https://images.pexels.com/photos/12420819/pexels-photo-12420819.png",
+      "alt": null,
+      "width": 2000,
+      "height": 3000
+     }
+    ]
+   },
+   {
+    "sku": "MCFMACPOD1REDS",
+    "price": {
+     "amount": "130.81"
+    },
+    "priceBeforeDiscount": {
+     "amount": "153.90"
+    },
+    "discountedPrice": {
+     "value": {
+      "amount": "130.81"
+     }
+    },
+    "

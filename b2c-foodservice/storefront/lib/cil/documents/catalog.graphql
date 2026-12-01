@@ -1,0 +1,28 @@
+fragment CilVariantPrice on ProductVariant {
+  price { amount currencyCode }
+  priceBeforeDiscount { amount currencyCode }
+  discountedPrice { value { amount currencyCode } productDiscount { name } }
+}
+
+fragment CilListingProduct on Product {
+  ctId
+  slug
+  productName
+  categories { key }
+  attributes { productTypeKey raw }
+  ratingStats { average count oneStar twoStars threeStars fourStars fiveStars }
+  variants {
+    sku
+    ...CilVariantPrice
+    images { url alt width height }
+    attributes { raw }
+  }
+}
+
+query CilSearchProducts($first: Int!, $query: String, $filter: ProductFilter, $sort: ProductSort) {
+  search(first: $first, query: $query, filter: $filter, sort: $sort) {
+    totalCount
+    nodes { ...CilListingProduct }
+    facets { code label options { value label count } }
+  }
+}

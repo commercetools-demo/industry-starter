@@ -1,0 +1,37 @@
+
+# cold-brew-blend (McfCoffeeAttributes, mcf-coffee)
+product raw: {"badge":{"key":"limited-edition","label":"Limited Edition"},"brewMethods":[{"key":"cold-brew","label":"Cold Brew"},{"key":"french-press","label":"French Press"}],"decaf":false,"fairtrade":false,"flavourNotes":[{"en-US":"black tea"},{"en-US":"dark fruit"}],"intensity":6,"organic":false,"origin":"Brazil, Peru","process":"Natural","roast":{"key":"medium-dark","label":"Medium Dark"},"subscribable":false}
+default variant raw: {"grind":{"key":"whole-bean","label":"Whole Bean"},"sizeGrams":250} | variant type McfCoffeeVariantAttributes
+labels sample: [{"name":"roast","label":"Roast"},{"name":"origin","label":"Origin"},{"name":"process","label":"Process"},{"name":"flavourNotes","label":"Flavour notes"}] | categories [{"id":"AQUAAe97hFWANkCFkKJFqVkvCY8AAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"mcf-cat-coffee-beans"},{"id":"AQUAAQJhZaxPX0OZnALgFHNm37oAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"mcf-cat-coffee-ground"}]
+
+# ready-iced-coffee (undefined, undefined)
+product raw: undefined
+default variant raw: {"modifiers":{"typeId":"key-value-document","id":"023564ad-8b02-4230-a8bd-c9b6f7d7adfc"},"size":{"key":"small","label":"Small (12 oz)"}} | variant type McfReadyDrinkVariantAttributes
+labels sample: [{"name":"size","label":"Size"},{"name":"pos-id","label":"POS ID"},{"name":"receipt-text","label":"Receipt text"},{"name":"modifiers","label":"Modifiers"}] | categories [{"id":"AQUAASf-WLxKSU88kc5TYEX1usoAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"mcf-cat-instore-drinks"}]
+
+# tamper-and-distribution-kit (McfAccessoryAttributes, mcf-accessory)
+product raw: {"badge":{"key":"none","label":"None"},"kind":{"key":"grinder-accessory","label":"Grinder Accessory"},"material":"Stainless steel and walnut","subscribable":false}
+default variant raw: {"colour":{"key":"silver","label":"Silver"}} | variant type McfAccessoryVariantAttributes
+labels sample: [{"name":"kind","label":"Kind"},{"name":"material","label":"Material"},{"name":"capacityMl","label":"Capacity (ml)"},{"name":"colour","label":"Colour"}] | categories [{"id":"AQUAAXHpNLWGTUGyj5A7ZM5JYB0AAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"mcf-cat-accessories-care"}]
+
+# lungo-sunrise (McfPodsAttributes, mcf-pods)
+product raw: {"badge":{"key":"new","label":"New"},"decaf":false,"fairtrade":false,"flavourNotes":[{"en-US":"citrus"},{"en-US":"honey"}],"intensity":5,"organic":false,"origin":"Ethiopia","roast":{"key":"light","label":"Light"},"subscribable":true,"system":{"key":"original","label":"Original"}}
+default variant raw: {"capsulesPerPack":10} | variant type McfPodsVariantAttributes
+labels sample: [{"name":"system","label":"System"},{"name":"intensity","label":"Intensity (1 to 13)"},{"name":"roast","label":"Roast"},{"name":"flavourNotes","label":"Flavour notes"}] | categories [{"id":"AQUAAcJ7VIWijETRvBLynUr27pwAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"mcf-cat-pods-original"}]
+
+# pod-one-starter-gift (McfGiftSetAttributes, mcf-gift-set)
+product raw: {"badge":{"key":"none","label":"None"},"contents":"Pod One machine in white, 50 pods compatible with Nespresso Original and two ceramic espresso cups","occasion":{"key":"housewarming","label":"Housewarming"},"subscribable":false}
+default variant raw: null | variant type McfGiftSetVariantAttributes
+labels sample: [{"name":"contents","label":"Contents"},{"name":"occasion","label":"Occasion"},{"name":"badge","label":"Badge"},{"name":"subscribable","label":"Subscribable"}] | categories [{"id":"AQUAAWLCHsa9fk5pintf00e9FeQAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"mcf-cat-gifts"}]
+
+# pod-one (McfMachineAttributes, mcf-machine)
+product raw: {"badge":{"key":"bestseller","label":"Bestseller"},"extendedWarrantyOffer":{"typeId":"product","id":"af8aa848-d860-41f3-8824-5c3ccaaffcb5"},"features":["Heats up in 25 seconds","Automatic power-off"],"powerWatts":1260,"pressureBar":19,"subscribable":false,"system":{"key":"original","label":"Original"},"warrantyMonths":24,"waterTankMl":600}
+default variant raw: {"bundle":{"key":"machine-only","label":"Machine Only"},"colour":{"key":"black","label":"Black"}} | variant type McfMachineVariantAttributes
+labels sample: [{"name":"system","label":"System"},{"name":"pressureBar","label":"Pressure (bar)"},{"name":"waterTankMl","label":"Water tank (ml)"},{"name":"powerWatts","label":"Power (W)"}] | categories [{"id":"AQUAAdy8zhcA30azitFFpMVZPYgAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"mcf-cat-machines-capsule"}]
+
+# fast-forward (MalvaCoffeeMachineBundleAttributes, malva-coffee-machine-bundle)
+product raw: {"bundle-ref":{"typeId":"key-value-document","id":"9790d294-a6c3-4a54-9391-841b1a7ab85a"}}
+default variant raw: undefined | variant type undefined
+labels sample: [{"name":"bundle-ref","label":"bundle-ref"}] | categories [{"id":"AQUAAXvBnwEGPkm5tmg1us0PB20AAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA","key":"bundles"}]
+
+attributes typenames seen: McfCoffeeAttributes, , McfAccessoryAttributes, McfPodsAttributes, McfGiftSetAttributes, McfMachineAttributes, MalvaCoffeeMachineBundleAttributes

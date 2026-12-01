@@ -7,7 +7,7 @@ const config: CodegenConfig = {
   ignoreNoDocuments: false,
   generates: {
     'lib/cil/__generated__/graphql.ts': {
-      plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
+      plugins: ['typescript-operations', 'typed-document-node'],
       config: {
         enumsAsTypes: true,
         useTypeImports: true,
