@@ -1,5 +1,4 @@
 import 'server-only';
-import type { ProductProjection } from '@commercetools/platform-sdk';
 import type { BrandSlug } from '@/lib/brands';
 import { withCatalogToken } from '@/lib/cil/catalog-session';
 import { CilSkip } from '@/lib/cil/errors';
@@ -9,6 +8,8 @@ import { SKU_PATTERN } from '@/lib/ct/inventory';
 import { cilProductToDetailProjection } from '@/lib/mappers/cil-projection';
 import { shapeOf } from '@/lib/product/variant-config';
 import type { ProductShape } from '@/lib/types';
+
+type ProductProjection = ReturnType<typeof cilProductToDetailProjection>;
 
 /**
  * Shapes the CIL product page serves (D5). A shape is added only in the commit whose parity test for it is green

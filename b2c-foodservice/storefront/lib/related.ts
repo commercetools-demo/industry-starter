@@ -1,5 +1,9 @@
 import type { BrandSlug } from '@/lib/brands';
 import 'server-only';
+import { DEFAULT_BRAND } from '@/lib/brands';
+import { searchListingViaCil } from '@/lib/cil/catalog/listing';
+import { CilSkip } from '@/lib/cil/errors';
+import { withCilFallback } from '@/lib/cil/fallback';
 import { findCategory, idByKey, rootCategoryName } from '@/lib/category-tree';
 import { getCategoryTree } from '@/lib/ct/categories';
 import { getStoresForCountry } from '@/lib/ct/channels';
@@ -35,7 +39,48 @@ async function idsFor(
  * product dropped), then its root category (limit 8) merged without duplicates, then the bestsellers fill the rest. Uses the
  * listing's market filter and card mapper. Failures are the caller's to catch (the strip is omitted). Exported for O.
  */
-export async function getRelatedProducts(product: Pick<ProductDetail, 'id' | 'breadcrumb'>, ctx: RelatedContext): Promise<ProductSummary[]> {
+export function getRelatedProducts(product: Pick<ProductDetail, 'id' | 'breadcrumb'>, ctx: RelatedContext): Promise<ProductSummary[]> {
+  return withCilFallback('catalog', () => relatedViaCil(product, ctx), () => relatedViaCt(product, ctx));
+}
+
+/** One CIL search for a strip: cards in search order, at most `limit`. A facet CIL cannot filter on (bestseller) throws CilSkip. */
+async function cilCards(
+  ctx: RelatedContext,
+  tree: Awaited<ReturnType<typeof getCategoryTree>>,
+  categoryId: string | undefined,
+  facets: Record<string, string>,
+  limit: number,
+): Promise<ProductSummary[]> {
+  const slug = categoryId ? findCategory(tree, (c) => c.id === categoryId)?.slug : undefined;
+  if (categoryId && !slug) throw new CilSkip('unsupported_input');
+  const params = parseListingParams(Object.fromEntries(Object.entries(facets).map(([k, v]) => [`f_${k}`, v])), 'category');
+  const r = await searchListingViaCil({
+    brand: ctx.brand ?? DEFAULT_BRAND, scope: slug ? 'category' : 'shop', ...(slug ? { categorySlug: slug } : {}), params,
+    summaryCtx: {
+      locale: ctx.locale, country: ctx.country, currency: ctx.currency,
+      categoryName: (ids) => rootCategoryName(tree, ids), categoryIdByKey: idByKey(tree),
+    },
+    ...(ctx.storeChannelId ? { storeChannelId: ctx.storeChannelId } : {}),
+    withFacets: false, limit,
+  });
+  return r.items;
+}
+
+async function relatedViaCil(product: Pick<ProductDetail, 'id' | 'breadcrumb'>, ctx: RelatedContext): Promise<ProductSummary[]> {
+  const tree = await getCategoryTree(ctx.locale, ctx.brand);
+  const chosen: ProductSummary[] = [];
+  const take = (cards: ProductSummary[]) => {
+    for (const c of cards) if (c.id !== product.id && !chosen.some((x) => x.id === c.id) && chosen.length < RELATED_COUNT) chosen.push(c);
+  };
+  const deepest = product.breadcrumb.at(-1);
+  const root = product.breadcrumb[0];
+  if (deepest) take(await cilCards(ctx, tree, deepest.id, {}, 5));
+  if (chosen.length < RELATED_COUNT && root && root.id !== deepest?.id) take(await cilCards(ctx, tree, root.id, {}, 8));
+  if (chosen.length < RELATED_COUNT) take(await cilCards(ctx, tree, undefined, { collection: 'bestseller' }, RELATED_COUNT + 2));
+  return chosen;
+}
+
+async function relatedViaCt(product: Pick<ProductDetail, 'id' | 'breadcrumb'>, ctx: RelatedContext): Promise<ProductSummary[]> {
   const tree = await getCategoryTree(ctx.locale, ctx.brand);
   const chosen: string[] = [];
   const take = (ids: string[]) => {
@@ -55,9 +100,20 @@ export async function getRelatedProducts(product: Pick<ProductDetail, 'id' | 'br
  */
 export async function getCompatibleCapsules(product: Pick<ProductDetail, 'shape' | 'systemKey'>, ctx: RelatedContext): Promise<ProductSummary[]> {
   if (product.shape !== 'machine' || !product.systemKey || !machineTakesCapsules(product.systemKey)) return [];
+  const systemKey = product.systemKey;
   const tree = await getCategoryTree(ctx.locale, ctx.brand);
   const pods = findCategory(tree, (c) => c.key === PODS_CATEGORY_KEY);
   if (!pods) return [];
+  return withCilFallback(
+    'catalog',
+    () => cilCards(ctx, tree, pods.id, { system: systemKey }, GOES_WITH_COUNT),
+    () => capsulesViaCt(pods.id, systemKey, ctx, tree),
+  );
+}
+
+async function capsulesViaCt(podsId: string, systemKey: string, ctx: RelatedContext, tree: Awaited<ReturnType<typeof getCategoryTree>>): Promise<ProductSummary[]> {
+  const product = { systemKey };
+  const pods = { id: podsId };
   const ids = await idsFor(ctx, { categoryId: pods.id }, { system: product.systemKey }, GOES_WITH_COUNT, tree);
   return getListingProjections(ids, { ...ctx, categoryName: (found) => rootCategoryName(tree, found) });
 }

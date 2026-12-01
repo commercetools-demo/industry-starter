@@ -23,6 +23,8 @@ export interface CilListingInput {
   withFacets: boolean;
   /** Count only: no cards. */
   countOnly?: boolean;
+  /** Keep at most this many cards of the page (the related strips). */
+  limit?: number;
 }
 
 export interface CilListing {
@@ -50,6 +52,6 @@ export async function searchListingViaCil(input: CilListingInput): Promise<CilLi
   const facets = input.withFacets ? mapCilFacets(data.search.facets ?? []) : [];
   if (input.countOnly) return { total, items: [], facets, page, pageCount };
   if (total > 0 && page > pageCount) return { total, items: [], facets, page, pageCount, redirectToPage: pageCount };
-  const items = data.search.nodes.slice((page - 1) * PAGE_SIZE).map((n) => mapCilProductSummary(n, input.summaryCtx));
+  const items = data.search.nodes.slice((page - 1) * PAGE_SIZE, input.limit === undefined ? undefined : (page - 1) * PAGE_SIZE + input.limit).map((n) => mapCilProductSummary(n, input.summaryCtx));
   return { total, items, facets, page, pageCount };
 }
