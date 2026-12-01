@@ -224,3 +224,28 @@ export function planProductTypeUpdate(existing: Res, draft: { attributes?: { nam
   const have = new Set(((existing.attributes as { name: string }[]) ?? []).map((a) => a.name));
   return (draft.attributes ?? []).filter((a) => !have.has(a.name)).map((attribute) => ({ action: 'addAttributeDefinition', attribute }));
 }
+
+interface StoreLike {
+  name?: LStr; languages?: string[]; countries?: { code: string }[];
+  productSelections?: { productSelection: { key?: string }; active?: boolean }[];
+}
+
+/** A brand Store: name, languages, countries and product selections (by key). Distribution and supply channels are never touched. */
+export function planStoreUpdate(existing: Res, draft: StoreLike, keyOf: KeyOf): Action[] {
+  const out: Action[] = [];
+  if (lstringDiffers(existing.name as LStr, draft.name)) out.push({ action: 'setName', name: draft.name });
+  if (draft.languages && !sameSet((existing.languages as string[]) ?? [], draft.languages)) out.push({ action: 'setLanguages', languages: draft.languages });
+  if (draft.countries) {
+    const have = ((existing.countries as { code: string }[]) ?? []).map((c) => c.code);
+    if (!sameSet(have, draft.countries.map((c) => c.code))) out.push({ action: 'setCountries', countries: draft.countries });
+  }
+  if (draft.productSelections) {
+    const have = ((existing.productSelections as { productSelection?: Ref; active?: boolean }[]) ?? []).map((s) => {
+      const ref = s.productSelection;
+      return `${ref?.key ?? keyOf('product-selection', ref?.id ?? '') ?? ref?.id ?? ''}|${s.active !== false}`;
+    });
+    const want = draft.productSelections.map((s) => `${s.productSelection.key ?? ''}|${s.active !== false}`);
+    if (!sameSet(have, want)) out.push({ action: 'setProductSelections', productSelections: draft.productSelections });
+  }
+  return out;
+}

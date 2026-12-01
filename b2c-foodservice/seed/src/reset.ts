@@ -5,7 +5,7 @@ import { deleteTargets, isSeedOwned, type Target } from './cleanup';
 import { CONTRACT_KEYS } from './data/base';
 import { CATEGORIES } from './data/categories';
 import { shoppingListDraft, CUSTOMERS } from './data/customers';
-import { CHANNEL_DRINKS, selectionDrafts } from './data/brands';
+import { brandStoreDrafts, CHANNEL_DRINKS, selectionDrafts } from './data/brands';
 import { typeDrafts } from './data/custom-types';
 import { DRINK_CATEGORIES, DRINK_PRODUCT_KEYS, drinkInventoryDrafts, drinkProductType } from './data/drinks';
 import { cartDiscountDrafts, discountCodeDrafts, productDiscountDrafts } from './data/discounts';
@@ -38,6 +38,7 @@ export function resetTargets(): { kind: Kind; keys: string[] }[] {
     { kind: 'cart-discounts', keys: keys(cartDiscountDrafts) },
     { kind: 'product-discounts', keys: keys(productDiscountDrafts()) },
     { kind: 'inventory', keys: [...keys(inventoryDrafts()), ...keys(drinkInventoryDrafts())] },
+    { kind: 'stores', keys: keys(brandStoreDrafts) },
     { kind: 'product-selections', keys: keys(selectionDrafts) },
     { kind: 'products', keys: [...PRODUCTS.map((p) => p.key), ...DRINK_PRODUCT_KEYS] },
     { kind: 'shipping-methods', keys: keys(shippingMethodDrafts) },

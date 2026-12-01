@@ -17,6 +17,8 @@ export interface BrandConfig {
   name: string;
   /** Product selection key (seed `mcf-selection-*`); Product Search is restricted to it. */
   productSelectionKey: string;
+  /** Key of the commercetools Store (seed `brand-stores`) that holds only this brand's selection; CIL scopes a catalog session to it. */
+  cilStoreKey: string;
   /** Inventory channel key holding this brand's stock; absent when stock is the online entry plus store channels (coffee). */
   inventoryChannelKey?: string;
   /** Store pickup (collect) is offered. */
@@ -33,10 +35,12 @@ export interface BrandConfig {
 export const BRANDS: Record<BrandSlug, BrandConfig> = {
   'malva-coffee': {
     slug: 'malva-coffee', name: 'Malva Coffee', productSelectionKey: 'mcf-selection-malva-coffee',
+    cilStoreKey: 'mcf-brand-malva-coffee',
     pickup: true, theme: 'coffee', home: 'coffee', pdp: 'coffee',
   },
   'malva-drinks': {
     slug: 'malva-drinks', name: 'Malva Drinks', productSelectionKey: 'mcf-selection-malva-drinks',
+    cilStoreKey: 'mcf-brand-malva-drinks',
     inventoryChannelKey: 'mcf-channel-malva-drinks', pickup: false, theme: 'drinks', home: 'drinks', pdp: 'drinks',
     tileCategoryKeys: ['mcf-cat-drinks-french-kiss', 'mcf-cat-drinks-unflavored', 'mcf-cat-drinks-flavored-forever', 'mcf-cat-drinks-chic'],
   },

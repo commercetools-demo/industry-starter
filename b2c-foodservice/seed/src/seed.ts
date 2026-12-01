@@ -2,7 +2,7 @@
 // Copyright (c) 2026 commercetools GmbH. Freely available, AS IS and UNSUPPORTED.
 import type { Api, Kind, Res } from './api';
 import { ls } from './data/base';
-import { drinksChannelDraft, selectionDrafts, SELECTION_COFFEE, SELECTION_DRINKS } from './data/brands';
+import { brandStoreDrafts, drinksChannelDraft, selectionDrafts, SELECTION_COFFEE, SELECTION_DRINKS } from './data/brands';
 import { DRINK_PRODUCT_KEYS, drinkCategoryDrafts, drinkInventoryDrafts, drinkProductDrafts, drinkProductType } from './data/drinks';
 import { readyDrinkDrafts } from './data/instore';
 import { categoryDrafts } from './data/categories';
@@ -261,6 +261,18 @@ export const STEPS: Step[] = [
     name: 'product-selections', requires: [],
     run: async (c) => {
       for (const d of selectionDrafts) await upsert(c, 'product-selections', `product selection ${d.key}`, d as unknown as Obj);
+    },
+  },
+  {
+    // X2 D1: one Store per brand, holding only that brand's selection; CIL scopes catalog sessions to it. Other Stores are never touched.
+    name: 'brand-stores',
+    requires: [
+      { step: 'product-selections', kind: 'product-selections', key: SELECTION_COFFEE },
+      { step: 'product-selections', kind: 'product-selections', key: SELECTION_DRINKS },
+    ],
+    run: async (c) => {
+      await c.loadKeys('product-selection', 'product-selections');
+      for (const d of brandStoreDrafts) await upsert(c, 'stores', `brand store ${d.key}`, d as unknown as Obj, (e) => S.planStoreUpdate(e, d as never, c.keyOf));
     },
   },
   {

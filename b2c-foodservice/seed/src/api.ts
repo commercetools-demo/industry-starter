@@ -9,11 +9,11 @@ import type { ByProjectKeyRequestBuilder } from '@commercetools/platform-sdk';
 export type Kind =
   | 'product-types' | 'categories' | 'products' | 'tax-categories' | 'zones' | 'shipping-methods' | 'channels'
   | 'types' | 'customers' | 'inventory' | 'product-discounts' | 'cart-discounts' | 'discount-codes'
-  | 'recurrence-policies' | 'states' | 'shopping-lists' | 'reviews' | 'product-selections';
+  | 'recurrence-policies' | 'states' | 'shopping-lists' | 'reviews' | 'product-selections' | 'stores';
 
 export const ALL_KINDS: Kind[] = [
   'product-types', 'categories', 'products', 'tax-categories', 'zones', 'shipping-methods', 'channels', 'types', 'customers',
-  'inventory', 'product-discounts', 'cart-discounts', 'discount-codes', 'recurrence-policies', 'states', 'shopping-lists', 'reviews', 'product-selections',
+  'inventory', 'product-discounts', 'cart-discounts', 'discount-codes', 'recurrence-policies', 'states', 'shopping-lists', 'reviews', 'product-selections', 'stores',
 ];
 
 export interface Res {
@@ -94,6 +94,7 @@ function endpoint(root: ByProjectKeyRequestBuilder, kind: Kind): Endpoint {
     case 'shopping-lists': return e(root.shoppingLists());
     case 'reviews': return e(root.reviews());
     case 'product-selections': return e(root.productSelections());
+    case 'stores': return e(root.stores());
   }
 }
 

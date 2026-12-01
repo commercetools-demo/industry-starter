@@ -240,6 +240,10 @@ export class FakeApi implements Api {
         set('products', [...have, id]);
         return;
       }
+      case 'stores:setName': set('name', a.name); return;
+      case 'stores:setLanguages': set('languages', a.languages); return;
+      case 'stores:setCountries': set('countries', a.countries); return;
+      case 'stores:setProductSelections': set('productSelections', this.resolve(a.productSelections)); return;
       case 'inventory:changeQuantity': set('quantityOnStock', a.quantity); return;
       case 'product-discounts:changeSortOrder': case 'cart-discounts:changeSortOrder': set('sortOrder', a.sortOrder); return;
       case 'product-discounts:changeIsActive': case 'cart-discounts:changeIsActive': set('isActive', a.isActive); return;

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 commercetools GmbH. Freely available, AS IS and UNSUPPORTED.
 import type { Api, Kind, Res } from './api';
 import { CONTRACT_KEYS, COUNTRIES, CURRENCIES, K, LANGUAGES } from './data/base';
-import { CHANNEL_DRINKS, SELECTION_COFFEE, SELECTION_DRINKS, selectionDrafts } from './data/brands';
+import { brandStoreDrafts, CHANNEL_DRINKS, SELECTION_COFFEE, SELECTION_DRINKS, selectionDrafts } from './data/brands';
 import { CATEGORIES } from './data/categories';
 import { DRINK_CATEGORIES, DRINK_PRODUCT_KEYS, DRINK_SKUS, drinkInventoryDrafts, drinkProductType } from './data/drinks';
 import { CUSTOMERS, shoppingListDraft } from './data/customers';
@@ -161,6 +161,7 @@ export async function verifySeed(api: Api): Promise<string[]> {
   await need('product-types', drinkProductType.key as string);
   for (const c of DRINK_CATEGORIES) await need('categories', c.key);
   for (const d of selectionDrafts) await need('product-selections', d.key as string);
+  for (const d of brandStoreDrafts) await need('stores', d.key as string);
   const wantMembers: [string, string[]][] = [[SELECTION_COFFEE, PRODUCTS.map((x) => x.key)], [SELECTION_DRINKS, DRINK_PRODUCT_KEYS]];
   for (const [selectionKey, keys] of wantMembers) {
     const selection = await api.getByKey('product-selections', selectionKey);
