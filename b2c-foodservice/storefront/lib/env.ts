@@ -1,4 +1,5 @@
 import 'server-only';
+import { parseCilDomains } from '@/lib/cil/urls';
 
 export interface ServerEnv {
   CTP_PROJECT_KEY: string;
@@ -68,6 +69,13 @@ export function parseEnv(source: Record<string, string | undefined>): ServerEnv 
       'CTP_PROJECT_KEY',
       `Wrong commercetools project: CTP_PROJECT_KEY="${values.CTP_PROJECT_KEY}" but EXPECTED_PROJECT_KEY="${values.EXPECTED_PROJECT_KEY}"`,
     );
+  }
+
+  // CIL_* (workstreams X): all optional and off by default. A bad CIL_DOMAINS fails here, with the entry named.
+  try {
+    parseCilDomains(source.CIL_DOMAINS);
+  } catch (error) {
+    throw new EnvError('CIL_DOMAINS', (error as Error).message);
   }
 
   return values;
