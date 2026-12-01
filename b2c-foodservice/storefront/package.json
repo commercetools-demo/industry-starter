@@ -14,7 +14,14 @@
     "check": "npm run agent:skills:check && npm run lint && npm run typecheck && npm run test",
     "predeploy": "node scripts/predeploy-check.mjs",
     "test:live": "vitest run --config vitest.live.config.mts",
-    "verify:build": "next build && node scripts/check-bundle-secrets.mjs"
+    "verify:build": "next build && node scripts/check-bundle-secrets.mjs",
+    "cil:client-schema": "node scripts/cil/client-schema.mjs",
+    "cil:codegen": "npm run cil:client-schema && graphql-codegen --config codegen.ts",
+    "cil:schema": "commercetools integration-layer schema fetch --out cil/schema/core.graphql",
+    "predev": "npm run cil:codegen",
+    "prebuild": "npm run cil:codegen",
+    "pretest": "npm run cil:codegen",
+    "pretypecheck": "npm run cil:codegen"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.4.0",
