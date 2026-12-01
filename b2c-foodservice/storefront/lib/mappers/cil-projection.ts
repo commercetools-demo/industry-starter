@@ -23,6 +23,7 @@ export interface CilVariantLike {
   discountedPrice?: { value: CilMoney; productDiscount?: { name?: string | null } | null } | null;
   images: { url: string; alt?: string | null; width?: number | null; height?: number | null }[];
   attributes?: { raw?: unknown } | null;
+  priceTiers?: { minimumQuantity: number; price: CilMoney }[] | null;
 }
 
 const typedMoney = (m: CilMoney) => ({
@@ -44,7 +45,12 @@ export function rawToAttributes(raw: unknown): Attribute[] {
  */
 function cilPrice(v: CilVariantLike, locale: string): Price | undefined {
   if (!v.price) return undefined;
-  const base = { id: '', value: typedMoney(v.priceBeforeDiscount && v.discountedPrice ? v.priceBeforeDiscount : v.price) };
+  const tiers = (v.priceTiers ?? []).map((t) => ({ minimumQuantity: t.minimumQuantity, value: typedMoney(t.price) }));
+  const base = {
+    id: '',
+    value: typedMoney(v.priceBeforeDiscount && v.discountedPrice ? v.priceBeforeDiscount : v.price),
+    ...(tiers.length ? { tiers } : {}),
+  };
   if (!v.discountedPrice) return base as unknown as Price;
   const name = v.discountedPrice.productDiscount?.name;
   return {
@@ -95,5 +101,43 @@ export function cilProductToProjection(p: CilProductLike, locale: string, catego
           },
         }
       : {}),
+  } as unknown as ProductProjection;
+}
+
+/** The fields of a CIL product (document CilProductBySku) that the product page needs. */
+export interface CilDetailProductLike extends Omit<CilProductLike, 'attributes'> {
+  description?: string | null;
+  attributes?: { productTypeKey?: string | null; raw?: unknown } | null;
+  variantRefs: { sku: string; variantId: number }[];
+  recurringPrices: { sku: string; policyId: string; value: { centAmount: number; currencyCode: string } }[];
+}
+
+/**
+ * X2-08: a CIL product as the projection `getProductBySku` reads, so `mapProductDetail` runs unchanged. Variant ids are the real
+ * commercetools ids (`variantRefs`); the master (id 1) goes first. A variant without a ref is left out: the caller checks that
+ * every SKU has one before it trusts this result.
+ */
+export function cilProductToDetailProjection(p: CilDetailProductLike, locale: string, categoryIdByKey: Record<string, string>): ProductProjection {
+  const idBySku = new Map(p.variantRefs.map((r) => [r.sku, r.variantId]));
+  const ordered = p.variants
+    .filter((v) => idBySku.has(v.sku))
+    .sort((a, b) => idBySku.get(a.sku)! - idBySku.get(b.sku)!);
+  const base = cilProductToProjection({ ...p, variants: ordered }, locale, categoryIdByKey) as unknown as {
+    masterVariant: Record<string, unknown>; variants: Record<string, unknown>[];
+  } & Record<string, unknown>;
+  const withIdAndRecurring = (v: Record<string, unknown>, sku: string) => ({
+    ...v,
+    id: idBySku.get(sku),
+    recurrencePrices: p.recurringPrices
+      .filter((r) => r.sku === sku)
+      .map((r) => ({ recurrencePolicy: { typeId: 'recurrence-policy', id: r.policyId }, value: { type: 'centPrecision', centAmount: r.value.centAmount, currencyCode: r.value.currencyCode, fractionDigits: 2 } })),
+  });
+  const [master, ...rest] = ordered;
+  return {
+    ...base,
+    ...(p.description ? { description: { [locale]: p.description } } : {}),
+    productType: { typeId: 'product-type', id: '', obj: { key: p.attributes?.productTypeKey ?? undefined } },
+    masterVariant: withIdAndRecurring(base.masterVariant, master!.sku),
+    variants: base.variants.map((v, i) => withIdAndRecurring(v, rest[i]!.sku)),
   } as unknown as ProductProjection;
 }

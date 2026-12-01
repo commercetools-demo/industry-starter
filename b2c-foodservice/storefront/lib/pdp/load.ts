@@ -1,7 +1,10 @@
 import 'server-only';
 import { cache } from 'react';
 import { BRANDS, DEFAULT_BRAND, brandOf } from '@/lib/brands';
-import { findCategory } from '@/lib/category-tree';
+import { getProductProjectionViaCil } from '@/lib/cil/catalog/product';
+import { CilSkip } from '@/lib/cil/errors';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { findCategory, idByKey } from '@/lib/category-tree';
 import { getAttributeLabels } from '@/lib/ct/attribute-labels';
 import { getCategoryTree } from '@/lib/ct/categories';
 import { isInBrandSelection } from '@/lib/ct/product-selections';
@@ -26,10 +29,22 @@ async function load(sku: string, locale: string, brand: string): Promise<Product
   const brandSlug = brandOf(brand).slug;
   const market = marketForLocale(locale);
   const ctx = { locale, country: market.country, currency: market.currency };
-  const projection = await getProductBySku(sku, ctx);
+  const projection = await withCilFallback(
+    'catalog',
+    async () => {
+      // Category ids come from the tree by key; a tree failure means this page cannot be built from CIL alone.
+      const tree = await getCategoryTree(locale, brandSlug).catch(() => {
+        throw new CilSkip('unsupported_input');
+      });
+      return getProductProjectionViaCil(sku, ctx, brandSlug, idByKey(tree));
+    },
+    async () => {
+      const found = await getProductBySku(sku, ctx);
+      // A product of another brand does not exist on this brand's URL.
+      return found && (await isInBrandSelection(found.id, brandSlug)) ? found : null;
+    },
+  );
   if (!projection) return null;
-  // A product of another brand does not exist on this brand's URL.
-  if (!(await isInBrandSelection(projection.id, brandSlug))) return null;
 
   // Workstream V: a preset bundle reads its bundle view and no recurrence policies (it is not subscribable).
   const isBundle = shapeOf(projection.productType?.obj?.key) === 'presetBundle';

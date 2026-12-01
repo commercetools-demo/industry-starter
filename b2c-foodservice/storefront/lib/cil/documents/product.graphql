@@ -1,0 +1,22 @@
+fragment CilDetailVariant on ProductVariant {
+  sku
+  ...CilVariantPrice
+  priceTiers { minimumQuantity price { amount currencyCode } }
+  images { url alt width height }
+  attributes { raw }
+}
+
+query CilProductBySku($sku: String!, $currency: String!, $country: String!) {
+  product(sku: $sku) {
+    ctId
+    slug
+    productName
+    description
+    categories { key }
+    attributes { productTypeKey raw }
+    ratingStats { average count oneStar twoStars threeStars fourStars fiveStars }
+    variantRefs { sku variantId }
+    recurringPrices(currency: $currency, country: $country) { sku policyId value { centAmount currencyCode } }
+    variants { ...CilDetailVariant }
+  }
+}
