@@ -160,7 +160,7 @@ The function is pure and fully unit-tested. `loadListingViaCil` throws `new CilS
 
 ## 5. Tasks
 
-- [ ] **X2-00 Spike and seed (wave 1).**
+- [x] **X2-00 Spike and seed (wave 1).**
   1. Write the seed step of D1, with tests in the seed package: `'brand-stores dry run plans two Stores'`, `'a second run reports 0 changes'`, `'b2c-retail-store is never touched'`.
   2. Run it live (dry run first) once Q-X-4 has no objection. If the run fails with 403, add the scope request to OA-X-e and continue with steps 3 to 8 using the unscoped session only, marking them partial.
   3. Write `experiments/cil/e13-brand-scope.mjs` (read-only; reads `storefront/.env.local`). For each brand × market (`malva-coffee`, `malva-drinks` × `en-US`, `en-CA`):
@@ -179,7 +179,7 @@ The function is pure and fully unit-tested. `loadListingViaCil` throws `new CilS
   7. Save `plans/evidence/X2/e13-output.txt`. Answer Q-X-10 and Q-X-11 in `../QUESTIONS.md`, and tell the lead which defaults change.
   8. **Stop rule.** If the slug sets or prices differ for any brand × market and you cannot explain the difference by the seed, do not continue with X2-03 onwards. Write it up, and the lead decides between DX-04 and its fallback.
 
-- [ ] **X2-01 Brands registry and catalog sessions.** Append `cilStoreKey` (section 3) and write `lib/cil/catalog-session.ts`. **Merge this task on its own as soon as it passes, and do the same for X2-04:** Dev 4's X4 imports `withCatalogToken` and `mapCilProductSummary`.
+- [x] **X2-01 Brands registry and catalog sessions.** Append `cilStoreKey` (section 3) and write `lib/cil/catalog-session.ts`. **Merge this task on its own as soon as it passes, and do the same for X2-04:** Dev 4's X4 imports `withCatalogToken` and `mapCilProductSummary`.
   - Tests:
     - `'20 concurrent calls for one key mint once'`
     - `'a brand scope mints then scopes to the brand Store'`
@@ -189,23 +189,23 @@ The function is pure and fully unit-tested. `loadListingViaCil` throws `new CilS
     - `'an unauthenticated error re-mints and retries once'`
     - `'different markets use different sessions'`
 
-- [ ] **X2-02 Documents.** Write the three documents of section 3 and run `npm run cil:codegen`. Record mock fixtures for each document with `scripts/cil/record.mjs` (shop, one category, one facet filter, one search query, per brand and market, plus the SKUs of D7).
+- [ ] **X2-02 Documents.** (documents and codegen done; mock fixture recording waits for OA-X-c) Write the three documents of section 3 and run `npm run cil:codegen`. Record mock fixtures for each document with `scripts/cil/record.mjs` (shop, one category, one facet filter, one search query, per brand and market, plus the SKUs of D7).
 
-- [ ] **X2-03 `buildCilSearchVariables`** (D3). One test per table row, named after the row, for example `'avail=1 skips with unsupported_filter'`, `'page 5 with PAGE_SIZE 24 and MAX_FIRST 100 skips with beyond_max_first'`, `'page 2 asks for first 48'`.
+- [x] **X2-03 `buildCilSearchVariables`** (D3). One test per table row, named after the row, for example `'avail=1 skips with unsupported_filter'`, `'page 5 with PAGE_SIZE 24 and MAX_FIRST 100 skips with beyond_max_first'`, `'page 2 asks for first 48'`.
 
-- [ ] **X2-04 `mapCilProductSummary`** (D4). First write the mapping table in evidence.
+- [x] **X2-04 `mapCilProductSummary`** (D4). First write the mapping table in evidence.
   - Tests:
     - `'the CIL summary equals the lib/ct summary for <each D7 SKU>'` (fixture parity)
     - `'id is the commercetools id, never the node id'`
     - `'prices are integer minor units'`
 
-- [ ] **X2-05 `mapCilFacets`.**
+- [x] **X2-05 `mapCilFacets`.**
   - Tests:
     - `'only configured facets are shown, in configured order'`
     - `'selected options stay selected'`
     - `'a facet without options is hidden'` (match today's rule; read the current code)
 
-- [ ] **X2-06 Listing switch.** In `lib/listing/load.ts`, move today's bodies of `loadListing` and `loadCount` unchanged into `loadListingViaCt` and `loadCountViaCt` in the same file. The exported functions call `withCilFallback('catalog', viaCil, viaCt)`. `/api/search` follows automatically. Check: it calls `loadCount` or `loadListing`, never `searchProducts` directly. If it calls `searchProducts`, switch it the same way.
+- [x] **X2-06 Listing switch.** In `lib/listing/load.ts`, move today's bodies of `loadListing` and `loadCount` unchanged into `loadListingViaCt` and `loadCountViaCt` in the same file. The exported functions call `withCilFallback('catalog', viaCil, viaCt)`. `/api/search` follows automatically. Check: it calls `loadCount` or `loadListing`, never `searchProducts` directly. If it calls `searchProducts`, switch it the same way.
   - Tests:
     - `'with catalog off the listing makes no CIL call'`
     - `'with catalog on the listing uses CIL'`
@@ -213,11 +213,11 @@ The function is pure and fully unit-tested. `loadListingViaCil` throws `new CilS
     - `'a CIL error falls back to lib/ct'`
     - `'the listing result shape is unchanged'` (snapshot of keys)
 
-- [ ] **X2-07 Category tree.** Follow the X2-00 outcome (Q-X-10).
+- [x] **X2-07 Category tree.** Follow the X2-00 outcome (Q-X-10).
   - If CIL can produce the brand's tree, write `getCategoryTreeViaCil` with a parity test against `getCategoryTree(locale, brand)`, then switch the caller.
   - Otherwise write in evidence "category tree stays on lib/ct" with the reason, and update the `ROUTE-MAP.md` row. Both outcomes close the task.
 
-- [ ] **X2-08 Product page core** (D5).
+- [x] **X2-08 Product page core** (D5).
   - Write the typename table, then `mapCilProductDetail`, `CIL_PDP_SHAPES` and `loadProductCoreViaCil`, then switch `loadProductPage`.
   - Add one shape to `CIL_PDP_SHAPES` per commit, each with its green parity test `'the CIL product page equals the lib/ct product page for <shape>'`.
   - Also:
@@ -226,18 +226,18 @@ The function is pure and fully unit-tested. `loadListingViaCil` throws `new CilS
     - `'another brand's SKU is not found'` (fixture of a CIL `null`)
     - `'recurring prices come from Product.recurringPrices'`
 
-- [ ] **X2-09 Related strips.** In `lib/related.ts` switch `getRelatedProducts` and `getCompatibleCapsules` to the CIL search (same filters, same limits) behind `withCilFallback('catalog', …)`. Keep `getRelatedContext`.
+- [x] **X2-09 Related strips.** In `lib/related.ts` switch `getRelatedProducts` and `getCompatibleCapsules` to the CIL search (same filters, same limits) behind `withCilFallback('catalog', …)`. Keep `getRelatedContext`.
   - Tests:
     - `'related products come from the same category through CIL'`
     - `'compatible capsules filter by the machine system through CIL'`
 
-- [ ] **X2-10 Scan lookup** (D6).
+- [x] **X2-10 Scan lookup** (D6).
   - Tests:
     - `'a scanned SKU returns the same ScanProduct through CIL'`
     - `'an unknown SKU is 404 through CIL'`
     - `'an invalid code is 400 before any CIL call'`
 
-- [ ] **X2-11 Live parity and browser recipe.** Write `scripts/cil/parity-catalog.mjs` (D7 part 2), run it after OA-X-c, and save the output. Then the section 7 recipe.
+- [ ] **X2-11 Live parity and browser recipe.** (script written and slug and price parity run live, see evidence; ctId parity and the browser recipe wait for OA-X-c and a deploy) Write `scripts/cil/parity-catalog.mjs` (D7 part 2), run it after OA-X-c, and save the output. Then the section 7 recipe.
 
 ## 6. Scenarios checklist
 

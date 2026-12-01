@@ -9,7 +9,7 @@ Developers set `In progress` and `Ready for review`; only the lead sets `Done`. 
 | --- | --- | --- | --- | --- |
 | X0 | Foundations | Dev 1 | Ready for review | Contracts merged for Dev 2, 3 and 4. `patchPresentment` now returns the new session (PATCH gives a new token), fixture key has an optional `market`. See `evidence/X0/README.md`. Browser recipe step 1 waits for X1 |
 | X1 | Session companion | Dev 1 | Ready for review | Cookie malva-cil, upkeep in proxy, hooks in login, register, logout, market. Refresh gives a new 2-day token (e12). See evidence/X1/README.md |
-| X2 | Catalog | Dev 2 | Not started | |
+| X2 | Catalog | Dev 2 | Ready for review | Listing, count, product page (pods, coffee, machine) and related strips switch behind `catalog`; tree and scan stay as decided. Live slug and price parity passes for 4 brand x market pairs. Open: mock fixtures, ctId parity and browser recipe wait for OA-X-c; Q-X-18, Q-X-19. See evidence/X2/README.md |
 | X3 | Extension subgraph | Dev 3 | Not started | |
 | X4 | Saved items | Dev 4 | Not started | |
 | X5 | Profile and password | Dev 4 | Not started | |
@@ -28,6 +28,6 @@ Developers set `In progress` and `Ready for review`; only the lead sets `Done`. 
 | CIL HTTP allowlist | Empty (the experiment's hosts were removed) |
 | CIL field-visibility rules | 0 |
 | Checkout routing rule | None (`beginPayment` answers `CHECKOUT_NOT_CONFIGURED`) |
-| Brand Stores `mcf-brand-*` | Not created (X2-00) |
+| Brand Stores `mcf-brand-*` | Created (X2-00): `mcf-brand-malva-coffee`, `mcf-brand-malva-drinks` |
 | Extension API client (read-only) | Not created (OA-X-a) |
 | Domain switches in any deploy | All off |

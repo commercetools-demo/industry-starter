@@ -64,12 +64,12 @@ Pages are Server Components and call these helpers directly, without a route. Th
 | Helper | Used by | After | Workstream | Note |
 | --- | --- | --- | --- | --- |
 | `lib/listing/load.ts` `loadListing`, `loadCount` | category, shop and search pages, `/api/search` | CIL core | X2 | Branches on `cilEnabled('catalog')`; `avail=1` stays |
-| `lib/ct/categories.ts` and `lib/category-tree.ts` (brand tree) | header mega menu, listing breadcrumbs | CIL core if X2-00 shows a category facet, else Stays | X2 | Today it uses a `categoriesSubTree` facet on Product Search scoped by selection. X2-00 decides |
+| `lib/ct/categories.ts` and `lib/category-tree.ts` (brand tree) | header mega menu, listing breadcrumbs | Stays (X2-07, Q-X-10 answered: CIL `search` has no category facet and `categories` is not a tree call) | X2 | Today it uses a `categoriesSubTree` facet on Product Search scoped by selection. The CIL listing, product page and strips read this tree from `lib/ct` for category ids, names and breadcrumbs |
 | `lib/pdp/load.ts` `loadProductPage` | product page | CIL core for the product (only for shapes in `CIL_PDP_SHAPES`, X2-08); CIL ext for recurring prices, ratings and stock (X6) | X2, X6 | A preset bundle and any shape whose parity test is not green use `lib/ct` for the whole page (`getBundleView` needs a commercetools projection). Recurrence policies stay on `getRecurrencePolicyByKey` until X7. The free-shipping figure (`getFreeShippingThreshold`) stays |
 | `lib/related.ts` `getRelatedProducts`, `getCompatibleCapsules` | product page strips | CIL core | X2 | Through the X2 search function |
 | `lib/ct/home-products.ts` `getProductSummaryByKey` | home page | Stays | none | The home page names products by key, but `Query.product` takes only `id`, `sku` or `slug`, and `ProductFilter` has no key field |
 | `lib/shell-data.ts` (stores part) | every page (store pill) | CIL ext | X6 | Through `getCollectionStores` |
-| `lib/ct/instore-scan.ts` `getScanProduct` | in-store scan | CIL core + CIL ext | X2, X6 | Do not change the function; switch its caller (DX-18) |
+| `lib/ct/instore-scan.ts` `getScanProduct` | in-store scan | CIL core + CIL ext | X2, X6 | X2-10: `getScanProduct` is unchanged and already goes through `loadProductPage`, so it follows the X2-08 switch (SKU, price, attributes). Its stock stays on `lib/ct` until X6 |
 | `lib/account/load-order.ts` | order pages | Stays | none | Orders stay |
 | Account pages: saved items, profile, subscriptions | account area | as their routes above | X4, X5, X7 | Same fallback rules |
 
