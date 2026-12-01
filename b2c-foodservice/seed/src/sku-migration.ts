@@ -9,6 +9,8 @@
  *  - Product Variant: `setSku` (one action per variant; `staged: false` sets current and staged together).
  *  - Inventory Entry: has no action to change its SKU, and the SKU is how it is matched to the variant (one entry per SKU and supply
  *    channel). It is re-created with the new SKU and every other field copied, then the old one is deleted. Its key moves with it.
+ *    This happens BEFORE the variant's `setSku`: the platform refuses to change a SKU while an inventory entry names it (an entry may
+ *    name a SKU that no variant has yet).
  *  - Standalone Price: `sku` cannot be changed either; re-created the same way.
  *  - Product Selection: a product assignment's variant selection and exclusion list SKUs (`setVariantSelection`, `setVariantExclusion`).
  *  - Cart and Product Discounts: predicates can name SKUs (`sku in ("A-1")`); the quoted SKU is replaced.
