@@ -194,6 +194,19 @@ Every CIL call (GraphQL and identity) uses `AbortSignal.timeout(2500)`. A timeou
 
 The shopping assistant (`lib/ct/assistant-*.ts`, `/api/assistant/*`), the in-store companion (`APP_MODE=instore`) and the preset bundles (`lib/preset-bundle`, `lib/ct/preset-bundles.ts`) import `lib/ct` functions. **Never change the signature or behaviour of a `lib/ct` function they import.** A migrated domain changes the caller (the route or the page loader), not the `lib/ct` function. The in-store mode is a consumer of the catalog, so every X2 and X6 browser recipe also runs with `APP_MODE=instore`.
 
+### DX-19 The extension returns allowlisted JSON records where the app already has a tested mapper
+
+- For stores, recurrence policies, reviews and subscriptions, the extension returns `MalvaRecord { id, json }`. `json` is the commercetools resource reduced to an **allowlist** of the properties the app's existing pure mapper reads:
+  - `mapChannel` in `lib/mappers/channel.ts`;
+  - the recurrence-policy mapper in `lib/mappers/recurrence-policy.ts`;
+  - the review mapper in `lib/mappers/review.ts`;
+  - `mapRecurringOrder` in `lib/mappers/recurring-order.ts`.
+- The app parses `json` and calls that mapper, so the CIL path gives **exactly** the same view as the `lib/ct` path, with no business rule written twice.
+- Small numeric data is typed instead: `Product.ctId`, `Product.ratingStats`, `Product.recurringPrices` and `storeStock`.
+- Every allowlist has a test proving that it drops customer ids, emails and addresses (DX-06 point 6).
+
+*Why:* the app's mappers carry many tested rules (hours parsing, address fallbacks, skip counters). Porting them into the extension would create a second copy that drifts.
+
 ## 5. Glossary
 
 | Term | Meaning |

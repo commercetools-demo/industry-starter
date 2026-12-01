@@ -13,14 +13,14 @@ It builds on two documents. Read them before you start:
 ## Start here
 
 1. `../JUNIOR-GUIDE.md`: the general rules (task loop, tests, evidence, secrets, questions). **All of it applies here.** Where this folder says something different, this folder wins for X workstreams only.
-2. `ARCHITECTURE.md`: what we build, the CIL facts you need, and the decisions `DX-01` to `DX-18`. Read it fully once.
+2. `ARCHITECTURE.md`: what we build, the CIL facts you need, and the decisions `DX-01` to `DX-19`. Read it fully once.
 3. `ROUTE-MAP.md`: every route under `storefront/app/api` and what happens to it.
 4. `DEPENDENCY-PLAN.md`: who does what, in which order, and the gates.
 5. Your workstream file in `workstreams/`. Work through it task by task.
 
 | File | Purpose |
 | --- | --- |
-| `ARCHITECTURE.md` | Target architecture, measured CIL facts, decisions `DX-nn`, security rules for the extension |
+| `ARCHITECTURE.md` | Target architecture, measured CIL facts, decisions `DX-01` to `DX-19`, security rules for the extension |
 | `ROUTE-MAP.md` | Route by route: CIL core, CIL extension, or stays in Next.js, with the exact missing schema field when it stays |
 | `DEPENDENCY-PLAN.md` | Workstreams `X0` to `X9`, the four developer tracks, waves, gates, file ownership |
 | `STATUS.md` | Progress per workstream (the lead sets `Done`) |
