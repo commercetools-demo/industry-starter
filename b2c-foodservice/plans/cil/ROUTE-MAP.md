@@ -29,9 +29,11 @@ A CIL row always keeps its `lib/ct` path as a fallback behind the domain switch 
 | `/api/reviews?mine=1` | GET | D1 | Stays | none | none | Customer-scoped read paired with writes that stay. There is no `Review` type in the core schema |
 | `/api/reviews` | POST | D1 | Stays | none | none | No review mutation exists and extension mutations are forbidden (DX-06). The isolated review client (D-027) stays |
 | `/api/reviews/[id]` | PATCH, DELETE | D1 | Stays | none | none | Same as POST |
-| `/api/shopping-lists` | GET, POST, DELETE | B4 | CIL core | `lists` | X4 | `shoppingLists`, `createShoppingList`, `addToShoppingList(listId, sku)`, `removeShoppingListLine`. Cards come from `product(sku:)` with `ctId` |
+| `/api/shopping-lists` | GET, DELETE, POST with one product | B4 | CIL core + CIL ext | `lists` | X4 | `shoppingLists`, `createShoppingList`, `addToShoppingList(listId, sku)`, `removeShoppingListLine`. Product ids and variant ids come from `Product.ctId` and `Product.variantRefs`, because `ShoppingListLine` has only `id`, `sku`, `productName`, `quantity`, `unitPrice` and `addedAt`. The single add needs the optional `sku` the save button sends (X4-02) |
+| `/api/shopping-lists` | POST `{ merge }`, POST `{ fromCart }`, POST without `sku` | B4 | Stays | none | none | Up to 250 product ids at once, and CIL has no batch add (`addToShoppingList` takes one SKU). The input carries product ids, not SKUs |
 | `/api/shopping-lists/add-to-cart` | POST | B4 | Stays | none | none | Writes cart lines, and the cart stays (see `/api/cart/lines`) |
-| `/api/account/profile` | GET, PATCH | B2 | CIL core | `account` | X5 | `me { firstName lastName email }`, `updateProfile(input: { firstName, lastName })`. A PATCH that changes the **phone** uses `lib/ct` for the whole request: `UpdateProfileInput` has only `firstName`, `lastName`, and `AddressBookInput` has no `phone` |
+| `/api/account/profile` | PATCH with names only | B2 | CIL core | `account` | X5 | `updateProfile(input: { firstName, lastName })`; the answer's profile is then read as today |
+| `/api/account/profile` | GET; PATCH with `phone` or `defaultShippingAddressId` | B2 | Stays | none | none | `AccountProfile.defaultShippingAddressId` is a commercetools address id, but CIL's `SavedAddress.id` is an opaque node id. `UpdateProfileInput` has only `firstName` and `lastName`, and `AddressBookInput` has no `phone` |
 | `/api/account/password` | POST | B2 | CIL core | `account` | X5 | `changePassword(currentPassword, newPassword)`; `INVALID_CURRENT_PASSWORD`. The password policy and the 5-per-10-minutes limit stay in the route |
 | `/api/account/addresses`, `/api/account/addresses/[id]` | GET, POST, PATCH, DELETE | B2 | Stays | none | none | `AddressBookInput` has `name` (one field) and no `phone`, but the app stores `firstName`, `lastName` and `phone`. Confirmation (`address_needs_confirmation`) and default promotion are app policy |
 | `/api/account/delete` | POST | B2 | Stays | none | none | No `deleteAccount` mutation |
@@ -73,7 +75,7 @@ Pages are Server Components and call these helpers directly, without a route. Th
 
 ## Counting
 
-- **Moves to CIL core:** search and listing, product page core, related strips, scan lookup, saved items, profile name, password change.
+- **Moves to CIL core:** search and listing, product page core, related strips, scan lookup, saved items (read, single add, remove), profile name change, password change.
 - **Moves to CIL ext:** store list, availability, product-page stock, scan stock, ratings, public review pages, recurrence policies, subscription list, commercetools product ids.
 - **Stays + companion:** login, demo login, registration, logout, market switch.
 - **Stays:** cart (5 routes), checkout (4), orders (4), preset bundles, addresses, deletion, saved cards, recurring-order changes, review writes and own reviews, add-to-cart from saved items, home product strips.

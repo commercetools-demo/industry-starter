@@ -99,6 +99,12 @@ type MalvaRecurringPrice {
   value: MalvaMoney!
 }
 
+"A variant's SKU and its commercetools variant id (an integer, 1 for the master variant)."
+type MalvaVariantRef {
+  sku: String!
+  variantId: Int!
+}
+
 extend type Product @key(fields: "id") {
   id: ID! @external
   _ctId: ID! @external
@@ -108,6 +114,8 @@ extend type Product @key(fields: "id") {
   ratingStats: MalvaRatingStats @requires(fields: "_ctId")
   "Recurring (subscription) prices of every variant in one currency and country."
   recurringPrices(currency: String!, country: String!): [MalvaRecurringPrice!]! @requires(fields: "_ctId")
+  "Every variant's SKU with its commercetools variant id (saved items key on it)."
+  variantRefs: [MalvaVariantRef!]! @requires(fields: "_ctId")
 }
 
 extend type Customer @key(fields: "id") {
@@ -197,6 +205,7 @@ For every field, **read the named `lib/ct` function first** and copy its endpoin
 | `Product.ctId` | none | none | n/a |
 | `Product.ratingStats` | `reviewRatingStatistics` of the product projection; see how `mapRatingStats` reads it | typed | n/a |
 | `Product.recurringPrices` | the recurring price read used for `VariantView.recurring` (`lib/mappers/variant.ts`; trace it back to `lib/ct/product-detail.ts`) | typed | n/a |
+| `Product.variantRefs` | the same batched projection: `masterVariant` and `variants`, `{ sku, id }` each | typed | n/a |
 | `Customer.subscriptions` | `listRecurringOrders` in `storefront/lib/ct/recurring-orders.ts`, with the customer id from `parent._ctId` | `mapRecurringOrder` (`lib/mappers/recurring-order.ts`) | `customer`, `customerEmail`, `billingAddress`, `shippingAddress`, `createdBy`, `lastModifiedBy`, unless `mapRecurringOrder` reads one of them. If it does, stop and write a question: an address of the shopper's own subscription may be fine, but the lead decides |
 
 Notes:
@@ -231,10 +240,11 @@ Notes:
     - `'ratingStats is null for a product without reviews'`
     - `'an invalid _ctId returns null without a fetch'`
 
-- [ ] **X3-04 `Product.recurringPrices`.** Follow D5. Return one entry per variant SKU and per recurring price in the requested currency and country.
+- [ ] **X3-04 `Product.recurringPrices` and `Product.variantRefs`.** Follow D5. `recurringPrices` returns one entry per variant SKU and per recurring price in the requested currency and country. `variantRefs` returns the master variant and every other variant.
   - Tests (use one recorded projection from `seed` data or the mock-ct fixtures, ids only):
     - `'recurringPrices returns the subscription prices of the requested market'`
     - `'a product without recurring prices returns an empty list'`
+    - `'variantRefs lists the master variant with id 1 and every other variant'`
 
 - [ ] **X3-05 `collectionStores` and `recurrencePolicies`.** Write `src/allowlists.ts` `pickChannel` and `pickRecurrencePolicy`, then the resolvers.
   - Tests:
