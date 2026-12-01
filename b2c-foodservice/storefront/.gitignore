@@ -41,3 +41,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# CIL generated (X0)
+/cil/schema/client.graphql
+/lib/cil/__generated__/

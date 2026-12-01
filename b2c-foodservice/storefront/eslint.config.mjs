@@ -59,7 +59,7 @@ const NAV_RESTRICTIONS = {
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'eslint/fixtures/**']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'eslint/fixtures/**', 'lib/cil/__generated__/**']),
   {
     plugins: { local: { rules: { 'no-server-in-client': noServerInClient } } },
     files: ['**/*.{ts,tsx}'],
