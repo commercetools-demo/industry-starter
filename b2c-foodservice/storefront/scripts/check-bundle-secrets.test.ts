@@ -69,6 +69,7 @@ describe('Secret list', () => {
     const notSecret = new Set([
       'CTP_PROJECT_KEY', 'EXPECTED_PROJECT_KEY', 'CTP_AUTH_URL', 'CTP_API_URL', 'CTP_SCOPES', 'CTP_REVIEWS_SCOPES', 'DEMO_LOGIN_ENABLED',
       'NEXT_PUBLIC_SITE_URL', 'CTP_CHECKOUT_APP_KEY', 'CTP_SESSION_URL', 'CSP_REPORT_ONLY', 'APP_MODE', 'ASSISTANT_ENABLED', 'ASSISTANT_MODEL', 'ASSISTANT_TRANSPORT', 'ASSISTANT_SHOWCASE',
+      'CIL_PROJECT_KEY', 'CIL_REGION', 'CIL_ENVIRONMENT', 'CIL_DOMAINS', 'CIL_AUTH_URL', 'CIL_GRAPHQL_URL',
     ]);
     const missing = names.filter((n) => !notSecret.has(n) && !SECRET_NAMES.includes(n));
     expect(missing).toEqual([]);

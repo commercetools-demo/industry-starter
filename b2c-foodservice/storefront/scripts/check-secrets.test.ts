@@ -59,7 +59,9 @@ describe('secret checks (static half)', () => {
   });
 
   it('No code reads credentials from the home directory', () => {
-    const forbidden = ['home' + 'dir(', '~/.commerce' + 'tools', '.commerce' + 'tools'];
+    // `.commercetools` is the CLI's credentials folder; a host name such as `auth.<region>.commercetools.com` is not it.
+    const forbidden = ['home' + 'dir(', '~/.commerce' + 'tools'];
+    const credentialsDir = /\.commercetools(?!\.com)/;
     const offenders: string[] = [];
     for (const top of ['lib', 'app', 'scripts']) {
       const base = join(process.cwd(), top);
@@ -68,6 +70,7 @@ describe('secret checks (static half)', () => {
         if (/\.test\.[a-z]+$/.test(file) || !/\.(ts|tsx|mjs|js)$/.test(file)) continue;
         const text = readFileSync(file, 'utf8');
         for (const needle of forbidden) if (text.includes(needle)) offenders.push(`${file}: ${needle}`);
+        if (credentialsDir.test(text)) offenders.push(`${file}: .commerce` + 'tools');
       }
     }
     expect(offenders).toEqual([]);

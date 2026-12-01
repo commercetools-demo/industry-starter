@@ -94,4 +94,65 @@ describe('architecture guards', () => {
     const offenders = builders.filter((f) => !/maskSensitiveHeaderData:\s*true/.test(f.text)).map((f) => f.path);
     expect(offenders).toEqual([]);
   });
+
+  // CIL (workstreams X): DX-10, DX-01 and the proxy rule of X0 section 3.1a.
+  describe('CIL', () => {
+    const cil = files.filter((f) => f.path.startsWith('lib/cil/') && !f.path.startsWith('lib/cil/__generated__/'));
+    const importsOf = (text: string): string[] =>
+      [...text.matchAll(/^import\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]);
+
+    it("no 'use client' file imports lib/cil/*, except lib/cil/money and lib/cil/enums", () => {
+      const offenders = files
+        .filter((f) => /^['"]use client['"]/m.test(f.text))
+        .filter((f) =>
+          importsOf(f.text).some((i) => /(?:^@\/|(?:\.\.?\/)+)lib\/cil\//.test(i) && !/lib\/cil\/(money|enums)$/.test(i)),
+        )
+        .map((f) => f.path);
+      expect(offenders).toEqual([]);
+    });
+
+    it('no file outside lib/cil imports lib/cil/__generated__', () => {
+      const offenders = files
+        .filter((f) => !f.path.startsWith('lib/cil/'))
+        .filter((f) => /lib\/cil\/__generated__/.test(f.text))
+        .map((f) => f.path);
+      expect(offenders).toEqual([]);
+    });
+
+    it('no .ts file under lib/cil holds a GraphQL query in a template literal (DX-10)', () => {
+      const offenders = cil.filter((f) => /`\s*(query|mutation)\s/.test(f.text)).map((f) => f.path);
+      expect(offenders).toEqual([]);
+    });
+
+    it('proxy-safe CIL modules import nothing server-only', () => {
+      const byPath = new Map(files.map((f) => [f.path, f.text]));
+      const resolveImport = (from: string, spec: string): string | null => {
+        let base: string;
+        if (spec.startsWith('@/')) base = spec.slice(2);
+        else if (spec.startsWith('.')) base = join(from.split('/').slice(0, -1).join('/'), spec).split('\\').join('/');
+        else return null;
+        for (const cand of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`]) if (byPath.has(cand)) return cand;
+        return null;
+      };
+      const roots = ['urls', 'identity', 'errors', 'money', 'enums', 'shopper-cookie', 'shopper-upkeep']
+        .map((n) => `lib/cil/${n}.ts`)
+        .filter((p) => byPath.has(p));
+      expect(roots).toContain('lib/cil/urls.ts');
+      const seen = new Set<string>();
+      const offenders: string[] = [];
+      const visit = (p: string) => {
+        if (seen.has(p)) return;
+        seen.add(p);
+        // Comments may name the rule; only code counts.
+        const text = (byPath.get(p) ?? '').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+        if (/server-only|next\/headers|@\/lib\/env['"]/.test(text)) offenders.push(p);
+        for (const spec of importsOf(text)) {
+          const target = resolveImport(p, spec);
+          if (target) visit(target);
+        }
+      };
+      roots.forEach(visit);
+      expect(offenders).toEqual([]);
+    });
+  });
 });

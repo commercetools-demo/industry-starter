@@ -122,7 +122,8 @@ export async function mintAnonymous(market: CilMarket): Promise<CilSession>;
 export async function signInWithPassword(input: { email: string; password: string; market: CilMarket }): Promise<CilSession>;
 /** X0 implements the request from the docs page `hosts-and-authorization`; spike X1-00 confirms or corrects it. */
 export async function refreshSession(token: string): Promise<CilSession>;
-export async function patchPresentment(token: string, market: CilMarket): Promise<void>;
+/** PATCH /session returns a NEW token for the new presentment (the old one keeps the old market; measured in X0-09). Callers must store the returned session. */
+export async function patchPresentment(token: string, market: CilMarket): Promise<CilSession>;
 export async function setStoreScope(token: string, storeKey: string): Promise<void>;
 /** Never throws: logs `cil_revoke_failed` with the HTTP status only. */
 export async function revokeSession(token: string): Promise<void>;
@@ -197,19 +198,19 @@ Scripts in `storefront/package.json`:
 
 ## 4. Tasks
 
-- [ ] **X0-00 Read and prepare.**
+- [x] **X0-00 Read and prepare.**
   - Read the files in the "Read first" line.
   - Run `node -v` and confirm it prints 22.18 or later (`@graphql-codegen/cli` 8 needs `>=22.18.0`). If it is lower, stop and write `Q-X-<next>`.
   - Run `node experiments/cil/e11-plan-facts.mjs` from the repository root with your `.env.local` in place. It is read-only. Compare its output with ARCHITECTURE section 2 and record any difference in `plans/PROJECT-FINDINGS.md`.
 
-- [ ] **X0-01 Packages and ignore rules.**
+- [x] **X0-01 Packages and ignore rules.**
   - Install exactly these versions:
     - `npm install graphql@17.1.0 @graphql-typed-document-node/core@3.2.0`
     - `npm install -D @graphql-codegen/cli@8.0.0 @graphql-codegen/typescript@7.0.1 @graphql-codegen/typescript-operations@7.0.3 @graphql-codegen/typed-document-node@8.0.0`
   - Pin them exactly, without `^`, as `zod` is pinned. Add `cil/schema/client.graphql` and `lib/cil/__generated__/` to `storefront/.gitignore`, and add `lib/cil/__generated__/` to the ignore list in the ESLint config.
   - Confirm `npm run check` still passes (the version gate must not complain; if it does, stop and ask).
 
-- [ ] **X0-02 Environment and switches.**
+- [x] **X0-02 Environment and switches.**
   - Add the six variables of 3.1 to `.env.example` (names only) and to `lib/env.ts`, following how `CTP_PROJECT_KEY` and `EXPECTED_PROJECT_KEY` are validated there.
   - Write `lib/cil/urls.ts` and `lib/cil/config.ts` (3.2).
   - Tests in `lib/cil/config.test.ts`:
@@ -218,7 +219,7 @@ Scripts in `storefront/package.json`:
     - `'a project key different from CTP_PROJECT_KEY is refused as wrong_project'`
     - `'URL overrides are ignored in production'`
 
-- [ ] **X0-03 Schema files, client schema and codegen.** [SKILL: commercetools-integration-layer]
+- [x] **X0-03 Schema files, client schema and codegen.** [SKILL: commercetools-integration-layer]
   1. Copy `experiments/cil/core-schema.graphql` to `storefront/cil/schema/core.graphql`, unchanged.
   2. Copy the SDL block of `X3-extension-subgraph.md` section 3 into `storefront/cil/schema/malva.graphql`, unchanged.
   3. Write `scripts/cil/client-schema.mjs`. It uses only `graphql`:
@@ -241,7 +242,7 @@ Scripts in `storefront/package.json`:
      - `'the client schema keeps Query.search and Mutation.addToShoppingList'`
      - `'an invalid document fails codegen'`: write a temp document with an unknown field, run codegen, expect a non-zero exit.
 
-- [ ] **X0-04 Errors.**
+- [x] **X0-04 Errors.**
   - Write `lib/cil/errors.ts` (3.3) with this table. Read `lib/errors.ts` and `lib/api-domain.ts` for the exact status each code already uses. Do not invent a status.
 
   | CIL `UserErrorCode` | App answer |
@@ -256,7 +257,7 @@ Scripts in `storefront/package.json`:
 
   - Tests in `lib/cil/errors.test.ts`: one per row (`'UNKNOWN_SKU answers not_found'` and so on), plus `'an unauthenticated CilError answers 401'` and `'a timeout CilError answers 503 upstream_unavailable'`.
 
-- [ ] **X0-05 Money and enums.**
+- [x] **X0-05 Money and enums.**
   - Write `lib/cil/money.ts` and `lib/cil/enums.ts` (3.6).
   - Tests:
     - `'14.95 USD is 1495'`
@@ -269,7 +270,7 @@ Scripts in `storefront/package.json`:
     - `'malvacoffee maps to malva-coffee and back'`
     - `'an unknown brand maps to undefined'`
 
-- [ ] **X0-06 GraphQL and identity clients.** [SKILL: commercetools-integration-layer]
+- [x] **X0-06 GraphQL and identity clients.** [SKILL: commercetools-integration-layer]
   - Write `lib/cil/graphql.ts` (3.4) and `lib/cil/identity.ts` (3.5). Mock `fetch` in the tests.
   - Tests:
     - `'cilQuery sends operationName, the printed query and the bearer token'`
@@ -284,7 +285,7 @@ Scripts in `storefront/package.json`:
     - `'a 401 on the password grant is an unauthenticated CilError without the email'`
     - `'revokeSession never throws'`
 
-- [ ] **X0-07 Fallback helper.**
+- [x] **X0-07 Fallback helper.**
   - Write `lib/cil/fallback.ts` (3.7).
   - Tests:
     - `'a switched-off domain runs legacy and never cil'`
@@ -293,7 +294,7 @@ Scripts in `storefront/package.json`:
     - `'a write CilError throws upstream_unavailable and never runs legacy'`
     - `'a non-CIL error is rethrown'`
 
-- [ ] **X0-08 Mock CIL server, fixture key and recorder.**
+- [x] **X0-08 Mock CIL server, fixture key and recorder.**
   - Write the files of 3.9 and 3.10. Copy the header comment style of `scripts/mock-ct-server.mjs`.
   - Record the first fixtures live:
     - `CilViewer` for `en-US` and for `en-CA`;
@@ -303,7 +304,7 @@ Scripts in `storefront/package.json`:
     - `'the same variables in another key order give the same key'`
     - `'scope and identity change the key'`
 
-- [ ] **X0-09 Smoke script, architecture rule and docs.**
+- [x] **X0-09 Smoke script, architecture rule and docs.**
   - Write `scripts/cil/smoke.mjs` with the checks "anonymous mint", "`CilViewer` answers `en-US` USD US" and "`PATCH` to `en-CA` gives CAD CA".
   - Extend `lib/architecture.test.ts`:
     - no `'use client'` file imports `lib/cil/*`, except `lib/cil/money` and `lib/cil/enums`;
@@ -316,14 +317,14 @@ Scripts in `storefront/package.json`:
 
 Tick a line only when its named test exists and passes (`--ticks` style, see JUNIOR-GUIDE).
 
-- [ ] All domains off by default: `'every domain is off when CIL_DOMAINS is empty'`
-- [ ] Wrong project refused: `'a project key different from CTP_PROJECT_KEY is refused as wrong_project'`
-- [ ] Hidden fields cannot be queried: `'the client schema has no _ctId field'`
-- [ ] Invalid documents fail the gate: `'an invalid document fails codegen'`
-- [ ] Money is exact: `'14.95 USD is 1495'`, `'a malformed amount throws'`
-- [ ] Tokens never logged: `'the log line has no token and no variables'`
-- [ ] Writes never fall back: `'a write CilError throws upstream_unavailable and never runs legacy'`
-- [ ] Mock and recorder agree: `'the same variables in another key order give the same key'`
+- [x] All domains off by default: `'every domain is off when CIL_DOMAINS is empty'`
+- [x] Wrong project refused: `'a project key different from CTP_PROJECT_KEY is refused as wrong_project'`
+- [x] Hidden fields cannot be queried: `'the client schema has no _ctId field'`
+- [x] Invalid documents fail the gate: `'an invalid document fails codegen'`
+- [x] Money is exact: `'14.95 USD is 1495'`, `'a malformed amount throws'`
+- [x] Tokens never logged: `'the log line has no token and no variables'`
+- [x] Writes never fall back: `'a write CilError throws upstream_unavailable and never runs legacy'`
+- [x] Mock and recorder agree: `'the same variables in another key order give the same key'`
 
 ## 6. Browser recipe
 

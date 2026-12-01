@@ -61,10 +61,9 @@ export async function refreshSession(token: string): Promise<CilSession> {
   return readSession(res);
 }
 
-export async function patchPresentment(token: string, market: CilMarket): Promise<void> {
-  const res = await call('/session', 'PATCH', market, token);
-  if (res.status === 401) throw new CilError('unauthenticated', 401);
-  if (!res.ok) throw new CilError('http', res.status);
+/** PATCH /session returns a NEW token for the new presentment; the old token keeps the old market (measured in X0-09). Store the returned session. */
+export async function patchPresentment(token: string, market: CilMarket): Promise<CilSession> {
+  return readSession(await call('/session', 'PATCH', market, token));
 }
 
 export async function setStoreScope(token: string, storeKey: string): Promise<void> {

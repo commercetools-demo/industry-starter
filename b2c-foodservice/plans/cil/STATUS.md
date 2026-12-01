@@ -7,7 +7,7 @@ Developers set `In progress` and `Ready for review`; only the lead sets `Done`. 
 
 | ID | Workstream | Developer | State | Notes |
 | --- | --- | --- | --- | --- |
-| X0 | Foundations | Dev 1 | Not started | |
+| X0 | Foundations | Dev 1 | Ready for review | Contracts merged for Dev 2, 3 and 4. `patchPresentment` now returns the new session (PATCH gives a new token), fixture key has an optional `market`. See `evidence/X0/README.md`. Browser recipe step 1 waits for X1 |
 | X1 | Session companion | Dev 1 | Not started | Spike X1-00 by Dev 4 in wave 1 |
 | X2 | Catalog | Dev 2 | Not started | |
 | X3 | Extension subgraph | Dev 3 | Not started | |

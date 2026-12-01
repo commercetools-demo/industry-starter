@@ -45,7 +45,7 @@ Every fact here was measured with a script in `experiments/cil/`. Do not "correc
 | --- | --- | --- | --- |
 | `POST /session` | `{ grant_type: "anonymous", locale, currency, country }`, no auth header | `{ token, expires_in, identity: "anonymous" }`, `expires_in` = 10,799 s (about 3 hours) | e01, e11 |
 | `POST /session` with `Authorization: Bearer <anonymous token>` | `{ grant_type: "password", email, password, locale, currency, country }` | `{ token, expires_in, identity: "customer" }`, `expires_in` = 172,799 s (about 2 days) | e05, e11 |
-| `PATCH /session` | `{ locale, currency, country }` | same session, new presentment | e03 |
+| `PATCH /session` | `{ locale, currency, country }` | `{ token, expires_in, identity }` with a **new token** for the new presentment; the old token keeps the old presentment | e03, X0-09 probe |
 | `PUT /session/scope` | `{ storeKey }` | session scoped to a Store | e04, e08 |
 | `DELETE /session` | none | session revoked | docs |
 | `POST /session` `grant_type: "refresh"` | per the docs page `hosts-and-authorization` | **not measured yet**: spike X1-00 | docs |

@@ -90,7 +90,7 @@ Rules:
    - `unauthenticated`: delete the cookie (fallback).
    - Anything else: keep the cookie and try again on the next page.
    - `REFRESH_WINDOW_SECONDS` = 86,400 (24 hours) unless X1-00 shows that a refresh does not give a full lifetime. In that case the lead sets it from the spike result.
-4. If the cookie's `market` differs from the URL market (`first` segment), call `patchPresentment` and write the new market. On failure delete the cookie.
+4. If the cookie's `market` differs from the URL market (`first` segment), call `patchPresentment`, write the **returned new token** and the new market. On failure delete the cookie.
 5. Write the cookie only where `mayWriteCookies(request)` is true, exactly as the existing session cookies are written.
 
 **At most one CIL call per page request**, and none when the token is not due and the market matches. Steps 3 and 4 both due: refresh first, then patch with the new token. That is two calls, and it happens rarely. Wrap both in a 2,500 ms timeout (DX-14) so a slow CIL never blocks a page longer than that.
@@ -110,7 +110,7 @@ Rules:
     4. Is the refreshed token a new string? Does the old token still work for `viewer`?
     5. Revoke (`DELETE /session`), then refresh, then query `viewer`. Record the statuses.
     6. Password grant **without** the anonymous bearer: does it work?
-    7. `PATCH /session`: does it return a new token or keep the old one?
+    7. `PATCH /session`: answered in X0-09, it returns a new token and the old one keeps the old presentment (X1-00 only re-checks that the old token still works)
     8. Token length in bytes, anonymous and customer.
     9. Optional, in the background: mint anonymous, wait 3 h 05 min, refresh. Does refreshing an expired token work? Run it with `run_in_background` or `nohup`, never in a blocking terminal.
   - Save the output in `plans/evidence/X1/e12-output.txt`.

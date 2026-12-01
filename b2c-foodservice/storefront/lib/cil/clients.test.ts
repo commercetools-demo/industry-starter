@@ -3,7 +3,7 @@ import { parse } from 'graphql';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import { cilQuery } from '@/lib/cil/graphql';
 import { CilError } from '@/lib/cil/errors';
-import { mintAnonymous, revokeSession, signInWithPassword } from '@/lib/cil/identity';
+import { mintAnonymous, patchPresentment, revokeSession, signInWithPassword } from '@/lib/cil/identity';
 
 const DOC = parse('query CilViewer($x: String) { viewer { locale } }') as TypedDocumentNode<{ viewer: { locale: string } }, { x?: string }>;
 const MARKET = { locale: 'en-US', currency: 'USD', country: 'US' };
@@ -129,6 +129,15 @@ describe('identity', () => {
     expect(err.kind).toBe('unauthenticated');
     expect(JSON.stringify([err.message, err.codes, err.status])).not.toContain('private@x.com');
     expect(info.mock.calls.flat().join(' ')).not.toContain('hunter2');
+  });
+
+  it('patchPresentment returns the new session (PATCH gives a new token)', async () => {
+    fetchMock.mockResolvedValue(json({ token: 'a2', expires_in: 10799, identity: 'anonymous' }));
+    const s = await patchPresentment('a1', { locale: 'en-CA', currency: 'CAD', country: 'CA' });
+    expect(s.token).toBe('a2');
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(init.method).toBe('PATCH');
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer a1');
   });
 
   it('revokeSession never throws', async () => {
