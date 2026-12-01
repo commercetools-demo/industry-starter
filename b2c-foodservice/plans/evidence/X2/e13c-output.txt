@@ -1,0 +1,4 @@
+no filter totalCount 52
+nodes with null/zero price: 6 [{"slug":"double-espresso-chiaro-pods","price":null,"dv":null,"variants":1,"anyVariantPrice":false},{"slug":"intenso-pods","price":null,"dv":null,"variants":1,"anyVariantPrice":false},{"slug":"odacio-pods","price":null,"dv":null,"variants":1,"anyVariantPrice":false},{"slug":"melozio-pods","price":null,"dv":null,"variants":1,"anyVariantPrice":false},{"slug":"fast-forward","price":null,"dv":null,"variants":1,"anyVariantPrice":false},{"slug":"melozio-decaffeinato-pods","price":null,"dv":null,"variants":1,"anyVariantPrice":false}]
+priceMin 0 totalCount 46 
+priceMin 0.01 totalCount 46 

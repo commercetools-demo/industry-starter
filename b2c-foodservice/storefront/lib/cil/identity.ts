@@ -66,10 +66,9 @@ export async function patchPresentment(token: string, market: CilMarket): Promis
   return readSession(await call('/session', 'PATCH', market, token));
 }
 
-export async function setStoreScope(token: string, storeKey: string): Promise<void> {
-  const res = await call('/session/scope', 'PUT', { storeKey }, token);
-  if (res.status === 401) throw new CilError('unauthenticated', 401);
-  if (!res.ok) throw new CilError('http', res.status);
+/** PUT /session/scope returns a NEW token that carries the Store scope (measured in X2-00, e13b); the old token stays unscoped. */
+export async function setStoreScope(token: string, storeKey: string): Promise<CilSession> {
+  return readSession(await call('/session/scope', 'PUT', { storeKey }, token));
 }
 
 /** Never throws: logs `cil_revoke_failed` with the HTTP status only. */

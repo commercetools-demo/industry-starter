@@ -16,7 +16,7 @@ const session = (token: string, life = 10_000) => ({ token, exp: NOW + life, ide
 beforeEach(() => {
   resetCatalogSessionsForTest();
   identity.mintAnonymous.mockReset();
-  identity.setStoreScope.mockReset().mockResolvedValue(undefined);
+  identity.setStoreScope.mockReset().mockImplementation(async (t: string, store: string) => session(`${t}@${store}`));
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW * 1000);
 });
@@ -34,8 +34,10 @@ describe('catalog sessions', () => {
   });
   it('a brand scope mints then scopes to the brand Store', async () => {
     identity.mintAnonymous.mockResolvedValue(session('t1'));
-    await getCatalogToken('malva-drinks', US);
+    const token = await getCatalogToken('malva-drinks', US);
     expect(identity.setStoreScope).toHaveBeenCalledWith('t1', 'mcf-brand-malva-drinks');
+    // The scope call returns a new token: that one, not the minted one, is what callers get.
+    expect(token).toBe('t1@mcf-brand-malva-drinks');
   });
   it('the all scope is not scoped', async () => {
     identity.mintAnonymous.mockResolvedValue(session('t1'));

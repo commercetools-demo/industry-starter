@@ -3,7 +3,7 @@ import { parse } from 'graphql';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import { cilQuery } from '@/lib/cil/graphql';
 import { CilError } from '@/lib/cil/errors';
-import { mintAnonymous, patchPresentment, refreshSession, revokeSession, signInWithPassword } from '@/lib/cil/identity';
+import { mintAnonymous, patchPresentment, refreshSession, revokeSession, setStoreScope, signInWithPassword } from '@/lib/cil/identity';
 
 const DOC = parse('query CilViewer($x: String) { viewer { locale } }') as TypedDocumentNode<{ viewer: { locale: string } }, { x?: string }>;
 const MARKET = { locale: 'en-US', currency: 'USD', country: 'US' };
@@ -137,6 +137,17 @@ describe('identity', () => {
     expect(s.token).toBe('a2');
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(init.method).toBe('PATCH');
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer a1');
+  });
+
+  it('setStoreScope returns the new scoped session', async () => {
+    fetchMock.mockResolvedValue(json({ token: 's2', expires_in: 10799, identity: 'anonymous' }));
+    const s = await setStoreScope('a1', 'mcf-brand-malva-drinks');
+    expect(s.token).toBe('s2');
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/session\/scope$/);
+    expect(init.method).toBe('PUT');
+    expect(JSON.parse(init.body as string)).toEqual({ storeKey: 'mcf-brand-malva-drinks' });
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer a1');
   });
 

@@ -1,0 +1,54 @@
+## brand x market: slug sets and prices
+
+# malva-coffee en-US
+  scope mcf-brand-malva-coffee: status 200 
+  scoped=true ct total=52 (52 read) | cil totalCount=52 (52 read)
+  only in ct: 0 [] | only in cil: 0 []
+  price differences: 0 [] | MCF-MOD-* in cil: 0
+
+# malva-coffee en-CA
+  scope mcf-brand-malva-coffee: status 200 
+  scoped=true ct total=46 (46 read) | cil totalCount=52 (52 read)
+  only in ct: 0 [] | only in cil: 6 ["double-espresso-chiaro-pods","intenso-pods","odacio-pods","melozio-pods","fast-forward"]
+  price differences: 0 [] | MCF-MOD-* in cil: 0
+
+# malva-drinks en-US
+  scope mcf-brand-malva-drinks: status 200 
+  scoped=true ct total=16 (16 read) | cil totalCount=16 (16 read)
+  only in ct: 0 [] | only in cil: 0 []
+  price differences: 0 [] | MCF-MOD-* in cil: 0
+
+# malva-drinks en-CA
+  scope mcf-brand-malva-drinks: status 200 
+  scoped=true ct total=16 (16 read) | cil totalCount=16 (16 read)
+  only in ct: 0 [] | only in cil: 0 []
+  price differences: 0 [] | MCF-MOD-* in cil: 0
+
+ALL EQUAL: false
+
+## MAX_FIRST
+first 100: status 200 nodes 79
+first 101: status 200 error {"code":"BAD_USER_INPUT","service":"integration-layer","argument":"first","got":101,"max":100,"min":0}
+first 250: status 200 error {"code":"BAD_USER_INPUT","service":"integration-layer","argument":"first","got":250,"max":100,"min":0}
+
+## category filter and facets (unscoped, en-US)
+totalCount unscoped: 79
+facet codes: variants.attributes.system(6), variants.attributes.intensity(8), variants.attributes.roast(4), variants.attributes.decaf(2), variants.attributes.organic(2), variants.attributes.fairtrade(2), variants.attributes.capsulesPerPack(3), variants.attributes.badge(4), variants.attributes.subscribable(2), variants.attributes.size(1), variants.attributes.pressureBar(2), variants.attributes.waterTankMl(7), variants.attributes.powerWatts(6), variants.attributes.warrantyMonths(1), variants.attributes.colour(5), variants.attributes.bundle(2), variants.attributes.brewMethods(5), variants.attributes.sizeGrams(2), variants.attributes.grind(4), variants.attributes.occasion(3), variants.attributes.kind(6), variants.attributes.capacityMl(4)
+categories query status 200 ""
+categorySlug bundles: totalCount 1, children 0
+categorySlug french-kiss: totalCount 4, children 0
+categorySlug original-pods: totalCount 6, children 0
+categorySlug pods: totalCount 12, children 2
+attribute code "variants.attributes.roast" value medium: status 200 totalCount 10 
+attribute code "roast" value medium: status 200 totalCount 0 
+
+## top-24 overlap for free-text queries (unscoped coffee brand store vs ct search)
+  scope mcf-brand-malva-coffee: status 200 
+espresso: cil 16 results, first: espresso-roma, ready-double-espresso, casa-espresso
+decaf: cil 2 results, first: velvet-decaf, swiss-water-decaf
+vertuo: cil 7 results, first: vertuo-studio, vanilla-cloud, alba-mug
+milk: cil 6 results, first: pod-plus-milk, handheld-milk-frother, ready-iced-latte
+gift: cil 2 results, first: pod-discovery-gift-set, pod-one-starter-gift
+
+## prices with a customerGroup
+standalone prices status 200 total 0

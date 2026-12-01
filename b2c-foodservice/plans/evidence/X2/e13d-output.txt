@@ -1,0 +1,7 @@
+category pods: ct categoriesSubTree 12 | cil categorySlug 12
+category coffee: ct categoriesSubTree 10 | cil categorySlug 10
+category machines: ct categoriesSubTree 8 | cil categorySlug 8
+categories query, coffee scope: 27 roots ["bundles","french-kiss","original-pods","pods","whole-beans","cups-and-mugs","capsule-machines","instore-pods"]
+categories query, drinks scope: 27 roots ["bundles","french-kiss","original-pods","pods","whole-beans","cups-and-mugs","capsule-machines","instore-pods"]
+categories query, unscoped: 27 roots ["bundles","french-kiss","original-pods","pods","whole-beans","cups-and-mugs","capsule-machines","instore-pods"]
+commercetools categories total: 27

@@ -1,0 +1,14 @@
+
+mcf-brand-malva-drinks: status 200, body fields [token,expires_in,identity]
+  count with OLD token: 79
+  count with NEW token: 16 | new token differs: true
+
+mcf-brand-malva-coffee: status 200, body fields [token,expires_in,identity]
+  count with OLD token: 79
+  count with NEW token: 52 | new token differs: true
+
+does-not-exist: status 400, body fields [error,error_description]
+  message: "invalid_request"
+  count with OLD token: 79
+
+GET /session status 405 fields 

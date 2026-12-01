@@ -16,8 +16,8 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 
 async function mint(scope: CatalogScope, market: CilMarket): Promise<CilSession> {
   const s = await mintAnonymous(market);
-  if (scope !== 'all') await setStoreScope(s.token, BRANDS[scope].cilStoreKey);
-  return s;
+  // The scope call returns a new token; only that one is scoped.
+  return scope === 'all' ? s : setStoreScope(s.token, BRANDS[scope].cilStoreKey);
 }
 
 function start(key: string, scope: CatalogScope, market: CilMarket): Promise<CilSession> {
