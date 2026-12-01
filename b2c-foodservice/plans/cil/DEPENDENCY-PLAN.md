@@ -12,7 +12,7 @@ Workstreams are numbered in a valid build order: a workstream depends only on lo
 | X0 | Foundations: env, CIL GraphQL and identity clients, errors, money, enums, codegen, mock CIL server, fixture recorder, domain switches | none (enables all) | none | none (anonymous sessions need no credentials) | Dev 1 | 5 |
 | X1 | Session companion: `malva-cil` at sign-in, demo sign-in and registration; refresh in `proxy.ts`; revoke at sign-out; presentment on market switch | B1, C5 | X0 | none | Dev 1 (spike X1-00 by Dev 4 in wave 1) | 5 |
 | X2 | Catalog: brand Stores in the seed, catalog sessions, search and listing, facets, category tree, product page core, related and home strips, scan lookup | A1, C3 | X0 (X3-03 for live ids and ratings; mock until then) | OA-X-e if the seed client lacks the Stores scope | Dev 2 | 9 |
-| X3 | Extension subgraph `malva`: `Product.ctId`, `Product.ratingStats`, `collectionStores`, `storeStock`, `recurrencePolicies`, `productReviews`, `Customer.subscriptions` | C1, C2, C3, D1 (reads) | none (it is its own package) | OA-X-a, OA-X-b, OA-X-c (push), before any live use | Dev 3 | 8 |
+| X3 | Extension subgraph `malva`: `Product.ctId`, `Product.ratingStats`, `Product.recurringPrices`, `Product.variantRefs`, `collectionStores`, `storeStock`, `recurrencePolicies`, `productReviews`, `Customer.subscriptions` | C1, C2, C3, D1 (reads) | none (it is its own package) | OA-X-f (local serve); OA-X-a, OA-X-b, OA-X-c (push) before any live use | Dev 3 | 8 |
 | X4 | Saved items on CIL | B4 | X0, X1, X3 | none | Dev 4 | 4 |
 | X5 | Profile name and password on CIL | B2 | X0, X1 | none | Dev 4 | 3 |
 | X6 | Store picker, availability, product-page stock and scan stock from the extension | C2, C3 | X0, X2, X3 | OA-X-c done | Dev 3 | 4 |
@@ -38,7 +38,7 @@ Rules:
 
 | Wave | Content | Gate at the end |
 | --- | --- | --- |
-| 1 | X0; X3-00 to X3-05; spikes X1-00, X2-00, X4-00, X5-00 | **G1**: X0 merged and `npm run check` passes; the mock CIL server serves the recorded fixtures; every spike's outcome is written into `QUESTIONS.md` (answered rows) and, where it changes a default, into `ARCHITECTURE.md` by the lead |
+| 1 | X0; X3-00 to X3-05; spikes X1-00, X2-00, X4-00, X5-00; the owner sends the CIL team questions (OA-X-g) and prepares OA-X-a and OA-X-f | **G1**: X0 merged and `npm run check` passes; the mock CIL server serves the recorded fixtures; every spike's outcome is written into `QUESTIONS.md` (answered rows) and, where it changes a default, into `ARCHITECTURE.md` by the lead |
 | 2 | X1; X2-01 to X2-06; X3-06 to X3-10; X4 | **G2**: the owner has done OA-X-a, OA-X-b and OA-X-c (extension pushed); `node scripts/cil/smoke.mjs` passes against the live project |
 | 3 | X2 to the end; X5; X6 | **G3 (per domain)**: the domain runs in a Netlify branch deploy with the switch on (OA-X-d); parity check passes; evidence saved with the switch on and off |
 | 4 | X7; X8 | **G4**: X8 definition of done; the owner signs off SO-X-a before any domain is switched on in production |

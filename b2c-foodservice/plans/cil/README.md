@@ -29,8 +29,8 @@ It builds on two documents. Read them before you start:
 | `workstreams/X1-session-companion.md` | The shopper's CIL session next to the app session: sign-in, refresh, sign-out, market |
 | `workstreams/X2-catalog.md` | Search, listing, facets, product page core, in-store scan lookup through CIL |
 | `workstreams/X3-extension-subgraph.md` | The `malva` schema extension: store list, store stock, ratings, reviews, policies, subscriptions, product ids |
-| `workstreams/X4-shopping-lists.md` | Saved items through CIL |
-| `workstreams/X5-account-profile.md` | Profile name and password through CIL (addresses stay, with the reason) |
+| `workstreams/X4-shopping-lists.md` | Saved items through CIL (read, save one, remove; merge stays) |
+| `workstreams/X5-account-profile.md` | Profile name and password through CIL (profile read, phone and addresses stay, with the reason) |
 | `workstreams/X6-stores-and-availability.md` | Store picker, availability and product-page stock from the extension |
 | `workstreams/X7-reviews-and-subscription-reads.md` | Review pages, rating stats and the subscription list from the extension |
 | `workstreams/X8-rollout-and-cleanup.md` | End-to-end runs with the switches on and off, performance, deleting dead code, docs |
@@ -41,7 +41,12 @@ Owner-only steps are rows `OA-X-*` and manual tests `M-X-*` in `../TODO-MANUAL-T
 ## The short version
 
 - The browser keeps talking only to our own `/api/*` routes and pages. **The routes and pages call CIL on the server** instead of `lib/ct/*`, and only for the domains that fit (DX-01).
-- **Moves to CIL:** catalog reads (search, facets, listing, product page core, scan lookup), saved items, profile name and password. Through our own schema extension it also gets the store list, per-store stock, ratings, review pages, recurrence policies, the subscription list and commercetools product ids.
-- **Stays in Next.js (does not fit):** the cart, checkout, orders, reorder, returns, registration, account deletion, saved cards, the address book, recurring-order changes, review writes, market switch carry-over, preset bundles, ready-made drink modifiers, rate limits. `ROUTE-MAP.md` names the missing field for each one.
+- **Moves to CIL:**
+  - catalog reads: search, facets, listing, product page core, related strips, scan lookup;
+  - saved items: read, save one product, remove;
+  - profile name change and password change.
+
+  Through our own schema extension it also gets the store list, per-store stock, ratings, recurring prices, review pages, recurrence policies, the subscription list, and commercetools product and variant ids.
+- **Stays in Next.js (does not fit):** the cart, checkout, orders, reorder, returns, registration, account deletion, saved cards, the address book, profile read and phone, recurring-order changes, review writes, market switch carry-over, preset bundles, ready-made drink modifiers, home product strips, rate limits. `ROUTE-MAP.md` names the missing field for each one.
 - Every CIL path sits behind a **domain switch** (`CIL_DOMAINS`) and falls back to the existing `lib/ct` path when it is off, or when the shopper has no CIL session (DX-05, DX-12).
 - Not assessed and not touched: the shopping assistant (`/api/assistant/*`), contact, newsletter, FAQ feedback, and the demo and ops routes (gate, tracker, dev, health). They keep working on `lib/ct` exactly as today.

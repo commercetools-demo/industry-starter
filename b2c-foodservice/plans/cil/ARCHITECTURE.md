@@ -85,10 +85,10 @@ Every fact here was measured with a script in `experiments/cil/`. Do not "correc
 | Review pages (public) | CIL extension (`productReviews`) | X3, X7 |
 | Recurrence policies | CIL extension (`recurrencePolicies`) | X3, X7 |
 | Subscription list | CIL extension (`Customer.subscriptions`), with fallback | X3, X7 |
-| Saved items | CIL core (`shoppingLists` and its mutations), with fallback | X4 |
-| Profile name, password change | CIL core (`me`, `updateProfile`, `changePassword`), with fallback | X5 |
+| Saved items: read, save one product, remove | CIL core (`shoppingLists` and its mutations) plus `Product.ctId` and `Product.variantRefs`, with fallback. Merge and save-from-bag stay | X4 |
+| Profile name change, password change | CIL core (`updateProfile`, `changePassword`), with fallback. The profile read stays (`SavedAddress.id` is not a commercetools id) | X5 |
 | Shopper CIL session (companion) | CIL identity, held by Next.js | X1 |
-| Cart, checkout, orders, reorder, returns, registration, deletion, saved cards, addresses, subscription changes, review writes, own-review marker, market carry-over, bundles, drink modifiers, rate limits | **Next.js, unchanged** | none (X9 lists the gates to revisit) |
+| Cart, checkout, orders, reorder, returns, registration, deletion, saved cards, address book, profile read and phone, subscription changes, review writes, own-review marker, market carry-over, bundles, drink modifiers, home product strips, rate limits | **Next.js, unchanged** | none (X9 lists the gates to revisit) |
 
 ## 4. Decisions
 
