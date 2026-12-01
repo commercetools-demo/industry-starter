@@ -44,6 +44,32 @@ checks.push(['PATCH to en-CA gives CAD CA', async () => {
   return p.status === 200 && typeof p.json.token === 'string' && v?.currency === 'CAD' && v?.country === 'CA';
 }]);
 
+// X3 extension checks. They pass only after the extension bundle is pushed (OA-X-c).
+const ext = async (query) => (await gql(token, query)).json.data;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+checks.push(['extension: Product.ctId is a UUID', async () => {
+  const n = (await ext('query { search(first: 1) { nodes { ctId } } }'))?.search?.nodes?.[0];
+  return UUID.test(n?.ctId ?? '');
+}]);
+checks.push(['extension: collectionStores(US) has 6 records', async () => {
+  return (await ext('query { collectionStores(country: "US") { id json } }'))?.collectionStores?.length === 6;
+}]);
+checks.push(['extension: storeStock has the online entry (channelId null)', async () => {
+  const s = (await ext('query { storeStock(skus: ["MCF-POD-EMBER-10"]) { sku channelId } }'))?.storeStock ?? [];
+  return s.some((e) => e.channelId === null);
+}]);
+checks.push(['extension: recurrencePolicies is not empty', async () => {
+  return ((await ext('query { recurrencePolicies { id } }'))?.recurrencePolicies?.length ?? 0) > 0;
+}]);
+checks.push(['extension: productReviews total > 0 for a reviewed product', async () => {
+  const d = await ext('query { search(first: 20) { nodes { ctId } } }');
+  for (const n of d?.search?.nodes ?? []) {
+    const r = await ext(`query { productReviews(productId: "${n.ctId}", limit: 1) { total } }`);
+    if ((r?.productReviews?.total ?? 0) > 0) return true;
+  }
+  return false;
+}]);
+
 let failed = 0;
 for (const [name, run] of checks) {
   let ok = false;
