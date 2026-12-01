@@ -13,7 +13,7 @@ Workstreams are numbered in a valid build order: a workstream depends only on lo
 | X1 | Session companion: `malva-cil` at sign-in, demo sign-in and registration; refresh in `proxy.ts`; revoke at sign-out; presentment on market switch | B1, C5 | X0 | none | Dev 1 (spike X1-00 by Dev 4 in wave 1) | 5 |
 | X2 | Catalog: brand Stores in the seed, catalog sessions, search and listing, facets, category tree, product page core, related and home strips, scan lookup | A1, C3 | X0 (X3-03 for live ids and ratings; mock until then) | OA-X-e if the seed client lacks the Stores scope | Dev 2 | 9 |
 | X3 | Extension subgraph `malva`: `Product.ctId`, `Product.ratingStats`, `Product.recurringPrices`, `Product.variantRefs`, `collectionStores`, `storeStock`, `recurrencePolicies`, `productReviews`, `Customer.subscriptions` | C1, C2, C3, D1 (reads) | none (it is its own package) | OA-X-f (local serve); OA-X-a, OA-X-b, OA-X-c (push) before any live use | Dev 3 | 8 |
-| X4 | Saved items on CIL | B4 | X0, X1, X3 | none | Dev 4 | 4 |
+| X4 | Saved items on CIL | B4 | X0, X1, X2, X3 (only X1-03, X2-01, X2-04, X3-03 and X3-04 are needed; mock fixtures are fine until X3 is pushed) | none | Dev 4 | 4 |
 | X5 | Profile name and password on CIL | B2 | X0, X1 | none | Dev 4 | 3 |
 | X6 | Store picker, availability, product-page stock and scan stock from the extension | C2, C3 | X0, X2, X3 | OA-X-c done | Dev 3 | 4 |
 | X7 | Public review pages, rating stats, recurrence policies and the subscription list from the extension | C1, D1 (reads) | X0, X1, X2, X3 | OA-X-c done | Dev 4 (rating parts with Dev 2) | 5 |
@@ -25,7 +25,7 @@ Workstreams are numbered in a valid build order: a workstream depends only on lo
 | Week | Dev 1 (platform) | Dev 2 (catalog) | Dev 3 (extension) | Dev 4 (account) |
 | --- | --- | --- | --- | --- |
 | 1 | X0-01 to X0-09 | X2-00 (seed Stores, scope and price spike), X2-01 | X3-00 to X3-05 | Spikes X1-00 (session refresh), X5-00 (account writes), X4-00 (lists); then help Dev 1 record fixtures (X0-08) |
-| 2 | X1-01 to X1-08 | X2-02 to X2-06 (against the mock until X0 is merged, then live) | X3-06 to X3-10, hand over for OA-X-c | X4-01 to X4-06 (mock shopper token until X1-03 is merged) |
+| 2 | X1-01 to X1-08 (merge X1-03 first, on its own) | X2-01 to X2-06 (merge X2-01 and X2-04 first, on their own, because X4 imports them; against the mock until X0 is merged, then live) | X3-06 to X3-10, hand over for OA-X-c | X4-00 follow-ups, X4-01 and X4-02; X4-03 onwards once X1-03, X2-01 and X2-04 are merged (mock shopper token until then) |
 | 3 | X1 browser recipe; X8-01 and X8-02 | X2-07 to X2-11; rating parts of X7 with Dev 4 | X6-01 to X6-06 | X5-01 to X5-05; start X7 |
 | 4 | X8 lead | X8 parity runs for the catalog | X8 parity runs for stores | X7 to the end; X8 parity runs for the account |
 
@@ -46,9 +46,9 @@ Rules:
 ## Graph
 
 ```
-X0 ──┬─► X1 ──┬─► X4 ◄─┐
+X0 ──┬─► X1 ──┬─► X4 ◄─┬── X2 (catalog sessions X2-01, card mapper X2-04)
      │        ├─► X5    │
-     │        └─► X7 ◄──┼── X2 ◄── X0
+     │        └─► X7 ◄──┼── X2
      ├─► X2 ──────► X6 ◄┤
      │                  │
 X3 ─────────────────────┘ (X3 feeds X2 ids and ratings, X4 ids, X6 stores and stock, X7 reviews and subscriptions)
@@ -61,7 +61,7 @@ Each developer owns their files. Touch another owner's file only through a small
 
 | Owner | Files |
 | --- | --- |
-| Dev 1 | `storefront/lib/cil/{config,graphql,identity,errors,money,enums,shopper-cookie,shopper,fallback}.ts`, `storefront/codegen.ts`, `storefront/cil/schema/core.graphql`, `storefront/scripts/cil/*`, `storefront/scripts/mock-cil-server.mjs`, `storefront/scripts/mock-cil/**` (server code; fixtures are shared, see below), `storefront/proxy.ts`, `storefront/lib/session-reconcile.ts`, the auth and `session/market` routes |
+| Dev 1 | `storefront/lib/cil/{urls,config,graphql,identity,errors,money,enums,shopper-cookie,shopper-upkeep,shopper,fallback}.ts`, `storefront/codegen.ts`, `storefront/cil/schema/core.graphql`, `storefront/scripts/cil/*`, `storefront/scripts/mock-cil-server.mjs`, `storefront/scripts/mock-cil/**` (server code; fixtures are shared, see below), `storefront/proxy.ts`, `storefront/lib/session-reconcile.ts`, the auth and `session/market` routes |
 | Dev 2 | `storefront/lib/cil/catalog-session.ts`, `storefront/lib/cil/catalog/**`, `storefront/lib/cil/mappers/product*.ts`, `storefront/lib/cil/documents/catalog.graphql`, `storefront/lib/listing/load.ts`, `storefront/lib/pdp/load.ts`, `storefront/lib/related.ts`, the home product loader, `/api/search`, `/api/instore/scan`, `seed/src/steps/brand-stores.ts` and its data |
 | Dev 3 | `cil-extensions/**`, `storefront/cil/schema/malva.graphql`, `storefront/lib/cil/stores.ts`, `storefront/lib/cil/documents/stores.graphql`, `storefront/lib/cil/mappers/stores.ts`, `/api/channels`, `/api/availability`, the stores part of `storefront/lib/shell-data.ts` |
 | Dev 4 | `storefront/lib/cil/{lists,account,reviews,subscriptions}.ts`, their documents and mappers, `/api/shopping-lists`, `/api/account/profile`, `/api/account/password`, `/api/reviews` (GET product pages), `/api/recurrence-policies`, `/api/recurring-orders` (GET) |

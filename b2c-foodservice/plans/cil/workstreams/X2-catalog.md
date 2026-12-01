@@ -179,7 +179,7 @@ The function is pure and fully unit-tested. `loadListingViaCil` throws `new CilS
   7. Save `plans/evidence/X2/e13-output.txt`. Answer Q-X-10 and Q-X-11 in `../QUESTIONS.md`, and tell the lead which defaults change.
   8. **Stop rule.** If the slug sets or prices differ for any brand × market and you cannot explain the difference by the seed, do not continue with X2-03 onwards. Write it up, and the lead decides between DX-04 and its fallback.
 
-- [ ] **X2-01 Brands registry and catalog sessions.** Append `cilStoreKey` (section 3) and write `lib/cil/catalog-session.ts`.
+- [ ] **X2-01 Brands registry and catalog sessions.** Append `cilStoreKey` (section 3) and write `lib/cil/catalog-session.ts`. **Merge this task on its own as soon as it passes, and do the same for X2-04:** Dev 4's X4 imports `withCatalogToken` and `mapCilProductSummary`.
   - Tests:
     - `'20 concurrent calls for one key mint once'`
     - `'a brand scope mints then scopes to the brand Store'`

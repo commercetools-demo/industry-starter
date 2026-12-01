@@ -210,6 +210,11 @@ For every field, **read the named `lib/ct` function first** and copy its endpoin
 
 Notes:
 - The predicates take ids and SKUs from GraphQL arguments. Validate them before building a predicate: a commercetools id must match the UUID regex, and a SKU must match the app's SKU pattern. A bad value returns an empty result, never an error with the value in it.
+- Clamp every public root field, because any anonymous CIL client can call it:
+  - `productReviews`: `limit` to 1..20 and `offset` to 0..10,000. Outside the range, clamp; do not error.
+  - `storeStock`: at most 50 SKUs.
+  - `collectionStores`: `country` must be a two-letter code, else an empty list.
+  - Test: `'productReviews clamps limit and offset'`.
 - Rating stats are public product data, so `ratingStats` is safe on `Product`.
 - An HTTP error in a resolver throws `Error('malva_upstream')`. CIL turns that into a GraphQL error for that field, and the storefront falls back (DX-13).
 
@@ -264,6 +269,7 @@ Notes:
     - `'a review record never contains customer, uniquenessValue or an email'`: assert on the **string** `json`, for example that it does not contain `"customer"`, `"uniquenessValue"` or `@`
     - `'productReviews sorts newest, highest and lowest as listProductReviews does'`
     - `'productReviews with a non-UUID productId returns total 0 without a fetch'`
+    - `'productReviews clamps limit and offset'`
     - `'subscriptions read only the parent customer's recurring orders'`: the predicate contains `parent._ctId` and nothing from arguments
     - `'a subscription record never contains customerEmail'`
     - `'pickRecurringOrder keeps every property mapRecurringOrder reads'` (as in X3-05)

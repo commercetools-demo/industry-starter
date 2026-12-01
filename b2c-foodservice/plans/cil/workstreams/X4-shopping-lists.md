@@ -18,7 +18,7 @@ Load `commercetools-integration-layer` and `commercetools-storefront`.
 | --- | --- |
 | ID | X4 |
 | Name | Saved items: read the list, save one product, remove a product through CIL; merge and save-from-bag stay |
-| Depends on | X0, X1-03 (`getShopperToken`), X3-03 and X3-04 (`Product.ctId`, `Product.variantRefs`). Build against the mock until they are merged and pushed |
+| Depends on | X0, X1-03 (`getShopperToken`), X2-01 (`withCatalogToken`), X2-04 (`mapCilProductSummary`), X3-03 and X3-04 (`Product.ctId`, `Product.variantRefs`). X4-00 to X4-02 need none of them. Build against the mock until X3 is pushed |
 | Developer | Dev 4 (spike X4-00 in wave 1) |
 | Owner prerequisites | none |
 | Estimated effort | 4 days |

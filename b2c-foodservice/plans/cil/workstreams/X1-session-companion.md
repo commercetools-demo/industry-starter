@@ -157,7 +157,7 @@ Rules:
     - `'logout deletes malva-cil and revokes the session'`
     - `'logout succeeds when revoke fails'`
 
-- [ ] **X1-07 Upkeep in `proxy.ts`** (D2). Put the logic in a pure, testable module `lib/cil/shopper-upkeep.ts` (no `server-only`) with `upkeepShopperCookie(input): Promise<{ set?: ShopperCookie; delete?: true } | null>`. `proxy.ts` only calls it and writes the cookie.
+- [ ] **X1-07 Upkeep in `proxy.ts`** (D2). Put the logic in a testable module `lib/cil/shopper-upkeep.ts` with `upkeepShopperCookie(input): Promise<{ set?: ShopperCookie; delete?: true } | null>`. It is **proxy-safe** (X0 section 3.1a): it imports only `identity.ts`, `shopper-cookie.ts` and `errors.ts`; the signing secret and the session's `customerId` come in through `input`. `proxy.ts` only calls it and writes the cookie. If X0's proxy-safe test fails on your import, do not add `server-only` anywhere: move the offending code out of the import chain.
   - Tests in `lib/cil/shopper-upkeep.test.ts`:
     - `'no CIL call when the token is not due and the market matches'`
     - `'a due token is refreshed'`

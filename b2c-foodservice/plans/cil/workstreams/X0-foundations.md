@@ -43,18 +43,36 @@ Default URLs (ARCHITECTURE section 2):
 - identity base: `https://auth.integration-layer.${CIL_REGION}.commercetools.com/${CIL_PROJECT_KEY}/${CIL_ENVIRONMENT}`;
 - GraphQL: `https://graphql.integration-layer.${CIL_REGION}.commercetools.com/${CIL_PROJECT_KEY}/${CIL_ENVIRONMENT}/graphql`.
 
-### 3.2 `lib/cil/config.ts` (`import 'server-only'`)
+### 3.1a Proxy-safe modules (read this before 3.2)
+
+`proxy.ts` refreshes the shopper's CIL session (X1-07). The proxy can import only modules **without** `import 'server-only'`, `next/headers` or `@/lib/env`, which is server-only. `lib/session-reconcile.ts` explains this in its header and reads `process.env` directly. So these files are **proxy-safe**: no `server-only`, no `next/headers`, no `@/lib/env`, and no import of a file that has one of them.
+- `lib/cil/urls.ts`
+- `lib/cil/identity.ts`
+- `lib/cil/errors.ts`
+- `lib/cil/money.ts`
+- `lib/cil/enums.ts`
+- `lib/cil/shopper-cookie.ts` (X1)
+- `lib/cil/shopper-upkeep.ts` (X1)
+
+None of them holds a secret. The cookie signing secret is passed in by the caller, as `reconcileMarket` does. X0-09 adds the test `'proxy-safe CIL modules import nothing server-only'`.
+
+### 3.2 `lib/cil/urls.ts` (proxy-safe) and `lib/cil/config.ts` (`import 'server-only'`)
 
 ```ts
+// lib/cil/urls.ts: reads process.env directly, like lib/session-reconcile.ts.
+/** Identity base URL (no trailing slash) and GraphQL URL from CIL_* variables (3.1). Throws Error('cil_not_configured') when CIL_PROJECT_KEY is missing. */
+export function cilUrlsFromEnv(env?: Record<string, string | undefined>): { identity: string; graphql: string };
+
+// lib/cil/config.ts: server-only, uses the validated values of lib/env.ts.
 export const CIL_DOMAIN_NAMES = ['session', 'catalog', 'lists', 'account', 'stores', 'reviews', 'subscriptions'] as const;
 export type CilDomain = (typeof CIL_DOMAIN_NAMES)[number];
 /** True when CIL_DOMAINS lists the domain. Reads process.env on every call (tests stub it). */
 export function cilEnabled(domain: CilDomain): boolean;
-/** Identity base URL (no trailing slash) and GraphQL URL. Throws AppError('wrong_project', 500) on a project mismatch or a missing key. */
+/** cilUrlsFromEnv() after the lib/env.ts checks. Throws AppError('wrong_project', 500) on a project mismatch or a missing key. */
 export function cilUrls(): { identity: string; graphql: string };
 ```
 
-### 3.3 `lib/cil/errors.ts` (`import 'server-only'`)
+### 3.3 `lib/cil/errors.ts` (proxy-safe: no `server-only`; imports only `lib/errors.ts` and the domain-code names)
 
 ```ts
 export type CilErrorKind = 'network' | 'timeout' | 'http' | 'graphql' | 'unauthenticated' | 'missing_presentment';
@@ -94,7 +112,7 @@ Rules inside `cilQuery`:
 - **`userErrors` are data, not errors.** `cilQuery` returns them. The caller decides with `userErrorToApp`.
 - Log one JSON line per call: `{ evt: 'cil_call', op, ms, status }`. **Never** log the token, the variables, the response body or an email.
 
-### 3.5 `lib/cil/identity.ts` (`import 'server-only'`)
+### 3.5 `lib/cil/identity.ts` (proxy-safe, see 3.1a: no `server-only`; it uses `cilUrlsFromEnv` from `lib/cil/urls.ts`, never `cilUrls`)
 
 ```ts
 export interface CilMarket { locale: string; currency: string; country: string }
@@ -110,7 +128,8 @@ export async function setStoreScope(token: string, storeKey: string): Promise<vo
 export async function revokeSession(token: string): Promise<void>;
 ```
 
-- Requests go to `${cilUrls().identity}/session` and `/session/scope`, with the measured bodies from ARCHITECTURE section 2.
+- Requests go to `${cilUrlsFromEnv().identity}/session` and `/session/scope`, with the measured bodies from ARCHITECTURE section 2.
+- The production guard on `CIL_AUTH_URL` (ignored when `NODE_ENV=production`, 3.1) lives in `cilUrlsFromEnv`, so it holds in the proxy too.
 - `exp = Math.floor(Date.now() / 1000) + expires_in`.
 - A 400 or 401 on the password grant becomes `CilError('unauthenticated', status)`. Never put the email or password in an error, a log line or a test snapshot.
 
@@ -192,7 +211,7 @@ Scripts in `storefront/package.json`:
 
 - [ ] **X0-02 Environment and switches.**
   - Add the six variables of 3.1 to `.env.example` (names only) and to `lib/env.ts`, following how `CTP_PROJECT_KEY` and `EXPECTED_PROJECT_KEY` are validated there.
-  - Write `lib/cil/config.ts` (3.2).
+  - Write `lib/cil/urls.ts` and `lib/cil/config.ts` (3.2).
   - Tests in `lib/cil/config.test.ts`:
     - `'every domain is off when CIL_DOMAINS is empty'`
     - `'an unknown domain name fails with a clear message'`
@@ -289,7 +308,8 @@ Scripts in `storefront/package.json`:
   - Extend `lib/architecture.test.ts`:
     - no `'use client'` file imports `lib/cil/*`, except `lib/cil/money` and `lib/cil/enums`;
     - no file outside `lib/cil` imports `lib/cil/__generated__`;
-    - no `.ts` file under `lib/cil` contains a template literal that starts with `query ` or `mutation ` (DX-10).
+    - no `.ts` file under `lib/cil` contains a template literal that starts with `query ` or `mutation ` (DX-10);
+    - `'proxy-safe CIL modules import nothing server-only'`: the files listed in 3.1a, and every file they import transitively inside `lib/`, contain no `server-only`, `next/headers` or `@/lib/env`.
   - Add a section `## CIL (workstreams X)` to `storefront/AGENTS.md`: five bullets naming the files of section 3, the switch rule (DX-05) and the fallback rule (DX-12, DX-13).
 
 ## 5. Scenarios checklist
