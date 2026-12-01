@@ -63,9 +63,9 @@ Pages are Server Components and call these helpers directly, without a route. Th
 | --- | --- | --- | --- | --- |
 | `lib/listing/load.ts` `loadListing`, `loadCount` | category, shop and search pages, `/api/search` | CIL core | X2 | Branches on `cilEnabled('catalog')`; `avail=1` stays |
 | `lib/ct/categories.ts` and `lib/category-tree.ts` (brand tree) | header mega menu, listing breadcrumbs | CIL core if X2-00 shows a category facet, else Stays | X2 | Today it uses a `categoriesSubTree` facet on Product Search scoped by selection. X2-00 decides |
-| `lib/pdp/load.ts` `loadProductPage` | product page | CIL core for the product; CIL ext for stock (X6) and ratings | X2, X6 | Recurrence policies stay on `getRecurrencePolicyByKey` until X7. The free-shipping figure (`getFreeShippingThreshold`) and the preset-bundle view stay |
+| `lib/pdp/load.ts` `loadProductPage` | product page | CIL core for the product (only for shapes in `CIL_PDP_SHAPES`, X2-08); CIL ext for recurring prices, ratings and stock (X6) | X2, X6 | A preset bundle and any shape whose parity test is not green use `lib/ct` for the whole page (`getBundleView` needs a commercetools projection). Recurrence policies stay on `getRecurrencePolicyByKey` until X7. The free-shipping figure (`getFreeShippingThreshold`) stays |
 | `lib/related.ts` `getRelatedProducts`, `getCompatibleCapsules` | product page strips | CIL core | X2 | Through the X2 search function |
-| `lib/ct/home-products.ts` `getProductSummaryByKey` | home page | CIL core | X2 | `product(slug:)` or a search; see X2-08 |
+| `lib/ct/home-products.ts` `getProductSummaryByKey` | home page | Stays | none | The home page names products by key, but `Query.product` takes only `id`, `sku` or `slug`, and `ProductFilter` has no key field |
 | `lib/shell-data.ts` (stores part) | every page (store pill) | CIL ext | X6 | Through `getCollectionStores` |
 | `lib/ct/instore-scan.ts` `getScanProduct` | in-store scan | CIL core + CIL ext | X2, X6 | Do not change the function; switch its caller (DX-18) |
 | `lib/account/load-order.ts` | order pages | Stays | none | Orders stay |
@@ -73,7 +73,7 @@ Pages are Server Components and call these helpers directly, without a route. Th
 
 ## Counting
 
-- **Moves to CIL core:** search and listing, product page core, related and home strips, scan lookup, saved items, profile name, password change.
+- **Moves to CIL core:** search and listing, product page core, related strips, scan lookup, saved items, profile name, password change.
 - **Moves to CIL ext:** store list, availability, product-page stock, scan stock, ratings, public review pages, recurrence policies, subscription list, commercetools product ids.
 - **Stays + companion:** login, demo login, registration, logout, market switch.
-- **Stays:** cart (5 routes), checkout (4), orders (4), preset bundles, addresses, deletion, saved cards, recurring-order changes, review writes and own reviews, add-to-cart from saved items.
+- **Stays:** cart (5 routes), checkout (4), orders (4), preset bundles, addresses, deletion, saved cards, recurring-order changes, review writes and own reviews, add-to-cart from saved items, home product strips.

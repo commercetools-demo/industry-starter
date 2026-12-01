@@ -63,7 +63,9 @@ export class CilError extends Error {
 }
 /** Thrown inside a CIL branch to ask withCilFallback for the lib/ct path (no write has happened). */
 export class CilSkip extends Error { constructor(readonly reason: FallbackReason) { super(`cil_skip_${reason}`); } }
-export type FallbackReason = 'no_session' | 'expired' | 'other_customer' | 'cil_error' | 'beyond_max_first' | 'unsupported_filter';
+export type FallbackReason =
+  | 'no_session' | 'expired' | 'other_customer' | 'cil_error'
+  | 'beyond_max_first' | 'unsupported_filter' | 'unsupported_product' | 'unsupported_input';
 /** The app error for one CIL userError code (table in X0-04). */
 export function userErrorToApp(code: string): AppError;
 /** The app error for a CilError: 'unauthenticated' → 401 unauthorized; everything else → 503 upstream_unavailable. */

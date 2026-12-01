@@ -79,7 +79,7 @@ Every fact here was measured with a script in `experiments/cil/`. Do not "correc
 
 | Area | Where it runs after this plan | Workstream |
 | --- | --- | --- |
-| Catalog: search, facets, listing, category pages, product page core, home and related strips, in-store scan lookup | CIL core with brand-scoped catalog sessions | X2 |
+| Catalog: search, facets, listing, category pages, product page core (shapes with a green parity test), related strips, in-store scan lookup | CIL core with brand-scoped catalog sessions | X2 |
 | Ratings on cards and product page, product ids | CIL extension (`Product.ctId`, `Product.ratingStats`) | X3, X2 |
 | Store list, availability, product-page stock, scan stock | CIL extension (`collectionStores`, `storeStock`) | X3, X6 |
 | Review pages (public) | CIL extension (`productReviews`) | X3, X7 |
