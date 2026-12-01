@@ -117,6 +117,11 @@ export function loadEnv(): { env: SeedEnv; demoPassword: string; imageSourceUrl?
 
 /** Builds the API client and confirms the key the API itself reports (second guard). */
 export async function connect(env: SeedEnv): Promise<Api> {
+  return sdkApi(await connectRoot(env));
+}
+
+/** The raw SDK root, after the same two project-key guards. For scripts that need endpoints `Api` does not cover. */
+export async function connectRoot(env: SeedEnv): Promise<ReturnType<ReturnType<typeof createApiBuilderFromCtpClient>['withProjectKey']>> {
   const client = new ClientBuilder()
     .withProjectKey(env.projectKey)
     .withClientCredentialsFlow({
@@ -131,7 +136,7 @@ export async function connect(env: SeedEnv): Promise<Api> {
   const root = createApiBuilderFromCtpClient(client).withProjectKey({ projectKey: env.projectKey });
   const remote = (await root.get().execute()).body;
   assertRemoteKey(remote.key, env.projectKey, env.expectedProjectKey);
-  return sdkApi(root);
+  return root;
 }
 
 export async function getAdmin(): Promise<{ api: Api; env: SeedEnv; demoPassword: string }> {
