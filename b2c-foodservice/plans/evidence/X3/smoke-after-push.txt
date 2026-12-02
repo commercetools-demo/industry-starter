@@ -1,0 +1,8 @@
+OK   anonymous mint
+OK   CilViewer answers en-US USD US
+OK   PATCH to en-CA gives CAD CA
+OK   extension: Product.ctId is a UUID
+OK   extension: collectionStores(US) has 6 records
+OK   extension: storeStock has the online entry (channelId null)
+OK   extension: recurrencePolicies is not empty
+OK   extension: productReviews total > 0 for a reviewed product

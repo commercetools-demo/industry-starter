@@ -31,8 +31,7 @@ reads `parent._ctId`, which the Experience API supplies from the signed-in shopp
   real composer ("nothing is pushed"), so this was untested before. The probe in `experiments/cil/ext` fails the same way.
 - Revision 1 (`push --all`) was stored but could not load: "Query._entities can only be defined once". No bundle was running.
 - Revision 2 (`push` without `--all`, from `extensions/malva`): **running**.
-- Smoke after push: the three core checks OK; the five extension checks FAIL because the `CT_*` config keys and the allowlist hosts
-  are not set yet (`config list` and `allowlist list` were empty). These are owner steps OA-X-a and OA-X-b.
+- Smoke after push (config and allowlist set): all 8 checks OK, see `smoke-after-push.txt`. Catalog parity with live `ctId`: 0 diffs (`plans/evidence/X2/parity-output.txt`).
 
 ## Not done (owner)
 

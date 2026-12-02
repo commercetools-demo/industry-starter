@@ -1,4 +1,4 @@
-OK   malva-coffee en-US: ct 52, cil 52 (totalCount 52); only ct []; only cil []; price diffs []; ctId not live yet (OA-X-c)
-OK   malva-coffee en-CA: ct 46, cil 46 (totalCount 46); only ct []; only cil []; price diffs []; ctId not live yet (OA-X-c)
-OK   malva-drinks en-US: ct 16, cil 16 (totalCount 16); only ct []; only cil []; price diffs []; ctId not live yet (OA-X-c)
-OK   malva-drinks en-CA: ct 16, cil 16 (totalCount 16); only ct []; only cil []; price diffs []; ctId not live yet (OA-X-c)
+OK   malva-coffee en-US: ct 52, cil 52 (totalCount 52); only ct []; only cil []; price diffs []; ctId diffs 0
+OK   malva-coffee en-CA: ct 46, cil 46 (totalCount 46); only ct []; only cil []; price diffs []; ctId diffs 0
+OK   malva-drinks en-US: ct 16, cil 16 (totalCount 16); only ct []; only cil []; price diffs []; ctId diffs 0
+OK   malva-drinks en-CA: ct 16, cil 16 (totalCount 16); only ct []; only cil []; price diffs []; ctId diffs 0
