@@ -1,0 +1,45 @@
+query CilSavedLists {
+  shoppingLists {
+    id
+    name
+    lineCount
+    lines { id sku productName addedAt }
+  }
+}
+
+# One card per SKU: the listing fields plus the integer variant ids (X3 extension).
+query CilSavedCard($sku: String!) {
+  product(sku: $sku) {
+    ...CilListingProduct
+    variantRefs { sku variantId }
+  }
+}
+
+# The ids view (hearts): only what the product id and variant id need.
+query CilSavedIds($sku: String!) {
+  product(sku: $sku) {
+    ctId
+    variantRefs { sku variantId }
+  }
+}
+
+mutation CilCreateSavedList($input: CreateShoppingListInput!) {
+  createShoppingList(input: $input) {
+    shoppingList { id name lineCount }
+    userErrors { code message field }
+  }
+}
+
+mutation CilAddSavedLine($listId: ID!, $sku: String!) {
+  addToShoppingList(listId: $listId, sku: $sku, quantity: 1) {
+    shoppingList { id lineCount }
+    userErrors { code message field }
+  }
+}
+
+mutation CilRemoveSavedLine($input: RemoveShoppingListLineInput!) {
+  removeShoppingListLine(input: $input) {
+    shoppingList { id lineCount }
+    userErrors { code message field }
+  }
+}

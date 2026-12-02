@@ -1,0 +1,98 @@
+
+## 1 shoppingLists before
+{
+ "data": {
+  "shoppingLists": []
+ }
+}
+
+## 5 createShoppingList when none exists
+{
+ "data": {
+  "createShoppingList": {
+   "shoppingList": {
+    "id": "AQgAAQfPwEQwJUfmvKcwXTGZsVQAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA",
+    "name": "Saved items",
+    "lineCount": 0
+   },
+   "userErrors": []
+  }
+ }
+}
+
+## 2a add SKU first time
+{
+ "data": {
+  "addToShoppingList": {
+   "shoppingList": {
+    "id": "AQgAAQfPwEQwJUfmvKcwXTGZsVQAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA",
+    "lineCount": 1,
+    "lines": [
+     {
+      "id": "AQ4DAQfPwEQwJUfmvKcwXTGZsVQAxiyL38f0R5KzWpyEQvrqrwEAAAABAAEAAA",
+      "sku": "MCFCOFCOLDBREW250WB",
+      "quantity": 1,
+      "addedAt": "2026-12-02T14:22:46.764Z"
+     }
+    ]
+   },
+   "userErrors": []
+  }
+ }
+}
+
+## 2b add the same SKU again (second line or quantity?)
+{
+ "data": {
+  "addToShoppingList": {
+   "shoppingList": {
+    "id": "AQgAAQfPwEQwJUfmvKcwXTGZsVQAAAABAAAAAAABAAEAAAAAAAEAAAABAAEAAA",
+    "lineCount": 1,
+    "lines": [
+     {
+      "id": "AQ4DAQfPwEQwJUfmvKcwXTGZsVQAxiyL38f0R5KzWpyEQvrqrwEAAAABAAEAAA",
+      "sku": "MCFCOFCOLDBREW250WB",
+      "quantity": 2,
+      "addedAt": "2026-12-02T14:22:46.764Z"
+     }
+    ]
+   },
+   "userErrors": []
+  }
+ }
+}
+
+## 3 add unknown SKU
+{
+ "data": {
+  "addToShoppingList": {
+   "shoppingList": null,
+   "userErrors": [
+    {
+     "code": "UNKNOWN_SKU",
+     "message": "No published product with an sku 'NO-SUCH-SKU-123' exists.",
+     "field": "sku"
+    }
+   ]
+  }
+ }
+}
+
+## 4 remove a line id that is not on the list
+{
+ "data": {
+  "removeShoppingListLine": {
+   "shoppingList": null,
+   "userErrors": [
+    {
+     "code": "INVALID_INPUT",
+     "message": "Request body does not contain valid JSON. — actions -> lineItemId: Invalid UUID: 'not-a-line'",
+     "field": null
+    }
+   ]
+  }
+ }
+}
+
+## cleanup: lists after
+[]

@@ -72,7 +72,7 @@ export default function Gallery() {
             {tCard(`badge.${BADGE_KEY[product.badge]}`)}
           </Badge>
         ) : null}
-        <SaveButton productId={product.id} name={product.name} className="right-[18px]! top-[18px]! opacity-100! bg-surface/85!" />
+        <SaveButton productId={product.id} sku={product.defaultSku} name={product.name} className="right-[18px]! top-[18px]! opacity-100! bg-surface/85!" />
       </div>
       {images.length > 1 ? (
         <div

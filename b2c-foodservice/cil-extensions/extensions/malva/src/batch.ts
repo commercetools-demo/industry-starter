@@ -52,9 +52,10 @@ export function batchProjection(ctx: Ctx, id: string, extra: Record<string, stri
       b = { ctx, extra, waiters: [] };
       const created = b;
       batches.set(key, created);
-      queueMicrotask(() => {
+      // Not queueMicrotask: the CIL sandbox does not provide it (every batched field failed with "Unexpected error." live).
+      void Promise.resolve().then(() => {
         batches.delete(key);
-        void run(created);
+        return run(created);
       });
     }
     b.waiters.push({ id, resolve, reject });

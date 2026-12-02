@@ -42,7 +42,7 @@ export default function ProductCard({ product, imagePriority = false }: { produc
             {t(`badge.${BADGE_KEY[product.badge]}`)}
           </Badge>
         ) : null}
-        <SaveButton productId={product.id} name={product.name} />
+        <SaveButton productId={product.id} sku={product.sku} name={product.name} />
         <QuickAdd product={product} />
       </div>
       <div className="flex flex-1 flex-col gap-1 pt-3">

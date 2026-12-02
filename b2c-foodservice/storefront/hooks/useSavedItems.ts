@@ -100,7 +100,7 @@ export function useSavedItems() {
   }, [customerId, idsKey, guestIds, mutate, refreshFull]);
 
   const toggle = useCallback(
-    (id: string): boolean => {
+    (id: string, sku?: string): boolean => {
       if (!customerId || !idsKey) {
         const current = read();
         const saved = current.includes(id);
@@ -123,7 +123,7 @@ export function useSavedItems() {
       void mutate(idsKey, optimistic, { revalidate: false });
       const request = saved
         ? send<ListResponse>('DELETE', `/api/shopping-lists?productId=${encodeURIComponent(id)}`)
-        : send<ListResponse>('POST', '/api/shopping-lists', { productId: id });
+        : send<ListResponse>('POST', '/api/shopping-lists', { productId: id, ...(sku ? { sku } : {}) });
       request
         .then(async (res) => {
           await mutate(idsKey, res, { revalidate: false });

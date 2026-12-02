@@ -1,7 +1,11 @@
 import { handle, requireCustomer } from '@/lib/api';
 import { domainError } from '@/lib/api-domain';
 import { loadSavedList } from '@/lib/account/saved';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { loadSavedListViaCil, removeProductViaCil, saveProductViaCil } from '@/lib/cil/lists';
+import { marketForCountry } from '@/lib/utils';
 import { ListFullError, MAX_LIST_LINES, addProducts, cartProductIds, findList, removeProduct, type SaveRequest } from '@/lib/ct/shopping-lists';
+import { CilSkip } from '@/lib/cil/errors';
 import { AppError } from '@/lib/errors';
 import { isProductId } from '@/lib/reviews/validate';
 import { getMarket, getSession } from '@/lib/session';
@@ -19,7 +23,13 @@ export const GET = handle('/api/shopping-lists', async (req) => {
   const { customerId } = await requireCustomer();
   const idsOnly = new URL(req.url).searchParams.get('view') === 'ids';
   const [session, market] = await Promise.all([getSession(), getMarket()]);
-  return Response.json({ list: await loadSavedList(customerId, session, market, { withProducts: !idsOnly }) }, { headers: NO_STORE });
+  const storeChosen = Boolean(session.collectionStoreKey) && (marketForCountry(market.country)?.collection ?? false);
+  const list = await withCilFallback(
+    'lists',
+    () => loadSavedListViaCil(market, { withProducts: !idsOnly, storeChosen }),
+    () => loadSavedList(customerId, session, market, { withProducts: !idsOnly }),
+  );
+  return Response.json({ list }, { headers: NO_STORE });
 });
 
 /**
@@ -49,14 +59,29 @@ export const POST = handle('/api/shopping-lists', async (req) => {
     throw new AppError('validation_failed', 422);
   }
 
-  try {
+  const [session, market] = await Promise.all([getSession(), getMarket()]);
+  const legacy = async () => {
     await addProducts(customerId, requests);
+    return loadSavedList(customerId, session, market, { withProducts: false });
+  };
+  try {
+    // One product with its SKU goes through CIL (X4 D3). merge, fromCart and an old client without a SKU stay on lib/ct.
+    const sku = typeof raw.sku === 'string' ? raw.sku : undefined;
+    const single = requests.length === 1 && !Array.isArray(raw.merge) && raw.fromCart !== true ? requests[0] : undefined;
+    const list = await withCilFallback(
+      'lists',
+      async () => {
+        if (!single || !sku) throw new CilSkip('unsupported_input');
+        return saveProductViaCil(market, { productId: single.productId, sku });
+      },
+      legacy,
+      { write: true },
+    );
+    return Response.json({ list }, { headers: NO_STORE });
   } catch (e) {
     if (e instanceof ListFullError) return domainError('list_full', 409);
     throw e;
   }
-  const [session, market] = await Promise.all([getSession(), getMarket()]);
-  return Response.json({ list: await loadSavedList(customerId, session, market, { withProducts: false }) }, { headers: NO_STORE });
 });
 
 /** DELETE /api/shopping-lists?productId=<id> -> 200 { list }. A product that is not saved changes nothing. */
@@ -64,7 +89,15 @@ export const DELETE = handle('/api/shopping-lists', async (req) => {
   const { customerId } = await requireCustomer();
   const productId = new URL(req.url).searchParams.get('productId');
   if (!isProductId(productId)) throw new AppError('validation_failed', 422);
-  await removeProduct(customerId, productId);
   const [session, market] = await Promise.all([getSession(), getMarket()]);
-  return Response.json({ list: await loadSavedList(customerId, session, market, { withProducts: false }) }, { headers: NO_STORE });
+  const list = await withCilFallback(
+    'lists',
+    () => removeProductViaCil(market, productId),
+    async () => {
+      await removeProduct(customerId, productId);
+      return loadSavedList(customerId, session, market, { withProducts: false });
+    },
+    { write: true },
+  );
+  return Response.json({ list }, { headers: NO_STORE });
 });

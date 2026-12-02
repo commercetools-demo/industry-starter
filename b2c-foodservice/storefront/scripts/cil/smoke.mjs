@@ -58,6 +58,10 @@ checks.push(['extension: storeStock has the online entry (channelId null)', asyn
   const s = (await ext('query CilViewer { storeStock(skus: ["MCFCOFCOLDBREW250WB"]) { sku channelId } }'))?.storeStock ?? [];
   return s.some((e) => e.channelId === null);
 }]);
+checks.push(['extension: Product.variantRefs lists the SKU with its integer variant id', async () => {
+  const p = (await ext('query CilViewer { product(sku: "MCFCOFCOLDBREW250WB") { variantRefs { sku variantId } } }'))?.product;
+  return p?.variantRefs?.some((r) => r.sku === 'MCFCOFCOLDBREW250WB' && r.variantId === 1) === true;
+}]);
 checks.push(['extension: recurrencePolicies is not empty', async () => {
   return ((await ext('query CilViewer { recurrencePolicies { id } }'))?.recurrencePolicies?.length ?? 0) > 0;
 }]);

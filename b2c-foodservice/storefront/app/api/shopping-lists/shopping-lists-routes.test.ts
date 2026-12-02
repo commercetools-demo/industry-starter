@@ -1,10 +1,13 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const jar = vi.hoisted(() => ({ store: new Map<string, string>() }));
 const h = vi.hoisted(() => {
   class ListFullError extends Error {}
-  return { addProducts: vi.fn(), removeProduct: vi.fn(), findList: vi.fn(), cartProductIds: vi.fn(), loadSavedList: vi.fn(), addAllToBag: vi.fn(), ListFullError };
+  return {
+    addProducts: vi.fn(), removeProduct: vi.fn(), findList: vi.fn(), cartProductIds: vi.fn(), loadSavedList: vi.fn(), addAllToBag: vi.fn(),
+    cilLoad: vi.fn(), cilSave: vi.fn(), cilRemove: vi.fn(), ListFullError,
+  };
 });
 vi.mock('@/lib/env', () => ({ getEnv: () => ({ SESSION_SECRET: 'a'.repeat(40) }) }));
 vi.mock('next/headers', () => ({
@@ -16,10 +19,12 @@ vi.mock('@/lib/ct/shopping-lists', () => ({
   addProducts: h.addProducts, removeProduct: h.removeProduct, findList: h.findList, cartProductIds: h.cartProductIds,
   ListFullError: h.ListFullError, MAX_LIST_LINES: 250,
 }));
+vi.mock('@/lib/cil/lists', () => ({ loadSavedListViaCil: h.cilLoad, saveProductViaCil: h.cilSave, removeProductViaCil: h.cilRemove }));
 vi.mock('@/lib/account/saved', () => ({ loadSavedList: h.loadSavedList, addAllToBag: h.addAllToBag }));
 
 import { POST as ADD_ALL } from '@/app/api/shopping-lists/add-to-cart/route';
 import { DELETE, GET, POST } from '@/app/api/shopping-lists/route';
+import { CilError, CilSkip } from '@/lib/cil/errors';
 import { SESSION_COOKIE, createSessionToken, verifySessionToken } from '@/lib/session';
 
 const P1 = '3f1c2a9e-7a1b-4c53-9d0e-1a2b3c4d5e61';
@@ -112,5 +117,80 @@ describe('/api/shopping-lists', () => {
     const empty = await ADD_ALL(req('POST'), ctx);
     expect(empty.status).toBe(409);
     expect((await empty.json()).error.code).toBe('list_empty');
+  });
+});
+
+describe('/api/shopping-lists on CIL (domain lists)', () => {
+  const CIL_LIST = { id: 'cil-list', version: 0, items: [] };
+  beforeEach(() => {
+    vi.stubEnv('CIL_DOMAINS', 'session,lists');
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('GET with lists on reads through CIL', async () => {
+    h.cilLoad.mockResolvedValue(CIL_LIST);
+    expect(await (await GET(req('GET'), ctx)).json()).toEqual({ list: CIL_LIST });
+    expect(h.loadSavedList).not.toHaveBeenCalled();
+  });
+  it('GET without a CIL session falls back to lib/ct', async () => {
+    h.cilLoad.mockRejectedValue(new CilSkip('no_session'));
+    expect((await GET(req('GET'), ctx)).status).toBe(200);
+    expect(h.loadSavedList).toHaveBeenCalledTimes(1);
+  });
+  it('a CIL error on GET falls back once', async () => {
+    h.cilLoad.mockRejectedValue(new CilError('http'));
+    await GET(req('GET'), ctx);
+    expect(h.cilLoad).toHaveBeenCalledTimes(1);
+    expect(h.loadSavedList).toHaveBeenCalledTimes(1);
+  });
+  it('view=ids asks CIL for no products', async () => {
+    h.cilLoad.mockResolvedValue(CIL_LIST);
+    await GET(req('GET', undefined, '?view=ids'), ctx);
+    expect(h.cilLoad).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ withProducts: false }));
+  });
+  it('save with sku adds through CIL', async () => {
+    h.cilSave.mockResolvedValue(CIL_LIST);
+    const res = await POST(req('POST', { productId: P1, sku: 'SKU-1' }), ctx);
+    expect(res.status).toBe(200);
+    expect(h.cilSave).toHaveBeenCalledWith(expect.anything(), { productId: P1, sku: 'SKU-1' });
+    expect(h.addProducts).not.toHaveBeenCalled();
+  });
+  it('the POST body stays valid without sku (legacy path)', async () => {
+    const res = await POST(req('POST', { productId: P1 }), ctx);
+    expect(res.status).toBe(200);
+    expect(h.cilSave).not.toHaveBeenCalled();
+    expect(h.addProducts).toHaveBeenCalledWith('c1', [{ productId: P1 }]);
+  });
+  it('merge always uses lib/ct', async () => {
+    await POST(req('POST', { merge: [P1], sku: 'SKU-1' }), ctx);
+    expect(h.cilSave).not.toHaveBeenCalled();
+    expect(h.addProducts).toHaveBeenCalledWith('c1', [{ productId: P1 }]);
+  });
+  it('fromCart always uses lib/ct', async () => {
+    h.findList.mockResolvedValue(null);
+    h.cartProductIds.mockResolvedValue([P1]);
+    await POST(req('POST', { fromCart: true }), ctx);
+    expect(h.cilSave).not.toHaveBeenCalled();
+    expect(h.addProducts).toHaveBeenCalledTimes(1);
+  });
+  it('a full list on CIL is 409 list_full', async () => {
+    h.cilSave.mockRejectedValue(new h.ListFullError());
+    expect((await POST(req('POST', { productId: P1, sku: 'SKU-1' }), ctx)).status).toBe(409);
+  });
+  it('a CIL error on a write answers 503 and never runs lib/ct', async () => {
+    h.cilSave.mockRejectedValue(new CilError('network'));
+    const res = await POST(req('POST', { productId: P1, sku: 'SKU-1' }), ctx);
+    expect(res.status).toBe(503);
+    expect(h.addProducts).not.toHaveBeenCalled();
+    h.cilRemove.mockRejectedValue(new CilError('timeout'));
+    expect((await DELETE(req('DELETE', undefined, `?productId=${P1}`), ctx)).status).toBe(503);
+    expect(h.removeProduct).not.toHaveBeenCalled();
+  });
+  it('DELETE removes through CIL', async () => {
+    h.cilRemove.mockResolvedValue(CIL_LIST);
+    expect((await DELETE(req('DELETE', undefined, `?productId=${P1}`), ctx)).status).toBe(200);
+    expect(h.cilRemove).toHaveBeenCalledWith(expect.anything(), P1);
+    expect(h.removeProduct).not.toHaveBeenCalled();
   });
 });
