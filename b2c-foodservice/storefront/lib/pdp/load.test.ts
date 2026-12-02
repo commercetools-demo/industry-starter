@@ -5,6 +5,7 @@ const h = vi.hoisted(() => ({
   product: vi.fn(), inventory: vi.fn(), policies: vi.fn(), cacheCalls: 0, inBrand: vi.fn(), bundle: vi.fn(), modifiers: vi.fn(),
 }));
 // A memoising stand-in for React's request-scoped cache(): one result per argument list.
+vi.mock('@/lib/cil/stores', () => ({}));
 vi.mock('react', () => ({
   cache: <A extends unknown[], R>(fn: (...a: A) => R) => {
     const memo = new Map<string, R>();

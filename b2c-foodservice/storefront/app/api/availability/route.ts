@@ -1,4 +1,6 @@
 import { handle, jsonError } from '@/lib/api';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { getStoreAvailabilityViaCil, getStoresForCountryViaCil } from '@/lib/cil/stores';
 import { getStoresForCountry } from '@/lib/ct/channels';
 import { SKU_PATTERN, getStoreAvailability } from '@/lib/ct/inventory';
 import { knownCountry } from '@/lib/request-market';
@@ -18,7 +20,10 @@ export const GET = handle('/api/availability', async (req) => {
   const param = new URL(req.url).searchParams.get('country');
   const country = param === null ? market.country : knownCountry(param);
   if (country === null) return jsonError('validation_failed', 400);
-  const stores = await getStoresForCountry(country, market.locale);
-  const availability = await getStoreAvailability(sku, stores);
+  const availability = await withCilFallback(
+    'stores',
+    async () => getStoreAvailabilityViaCil(sku, await getStoresForCountryViaCil(country, market.locale)),
+    async () => getStoreAvailability(sku, await getStoresForCountry(country, market.locale)),
+  );
   return Response.json(availability, { headers: { 'Cache-Control': 'no-store' } });
 });

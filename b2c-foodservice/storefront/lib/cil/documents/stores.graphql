@@ -1,0 +1,10 @@
+# X6: collection stores of a country (allowlisted Channel as JSON, DX-19) and inventory entries of up to 50 SKUs (X3 extension).
+query CilCollectionStores($country: String!) {
+  collectionStores(country: $country) { id json }
+}
+
+query CilStoreStock($skus: [String!]!) {
+  storeStock(skus: $skus) {
+    sku channelId channelKey availableQuantity restockableInDays expectedDelivery minCartQuantity maxCartQuantity
+  }
+}

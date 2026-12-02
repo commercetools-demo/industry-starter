@@ -1,0 +1,284 @@
+{
+ "channelsUS": {
+  "status": 200,
+  "body": {
+   "stores": [
+    {
+     "id": "00714c2b-fd4a-4d48-9ea0-6aa391d1a2f1",
+     "key": "mcf-store-brooklyn-williamsburg",
+     "name": "Malva Coffee Williamsburg",
+     "addressLine": "212 Bedford Avenue",
+     "city": "Brooklyn",
+     "postalCode": "11249",
+     "country": "US",
+     "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+     },
+     "timeZone": "America/New_York",
+     "collectionMinutes": 30,
+     "phone": "+1 718 555 0102",
+     "geo": {
+      "lat": 40.7172,
+      "lng": -73.9573
+     }
+    },
+    {
+     "id": "d10c36d6-db6a-4b28-bfa3-30733ae766b1",
+     "key": "mcf-store-harlem",
+     "name": "Malva Coffee Harlem",
+     "addressLine": "1860 Adam Clayton Powell Jr. Boulevard",
+     "city": "New York",
+     "postalCode": "10026",
+     "country": "US",
+     "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+     },
+     "timeZone": "America/New_York",
+     "collectionMinutes": 30,
+     "phone": "+1 212 555 0106",
+     "geo": {
+      "lat": 40.8013,
+      "lng": -73.9552
+     }
+    },
+    {
+     "id": "482b9393-7f47-4cff-bb60-95adc04b2137",
+     "key": "mcf-store-midtown-east",
+     "name": "Malva Coffee Midtown East",
+     "addressLine": "305 Lexington Avenue",
+     "city": "New York",
+     "postalCode": "10016",
+     "country": "US",
+     "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+     },
+     "timeZone": "America/New_York",
+     "collectionMinutes": 30,
+     "phone": "+1 212 555 0104",
+     "geo": {
+      "lat": 40.7455,
+      "lng": -73.9786
+     }
+    },
+    {
+     "id": "5890c18f-ce09-4d25-96c5-37fb3f287f8f",
+     "key": "mcf-store-nyc-soho",
+     "name": "Malva Coffee SoHo",
+     "addressLine": "148 Prince Street",
+     "city": "New York",
+     "postalCode": "10012",
+     "country": "US",
+     "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+     },
+     "timeZone": "America/New_York",
+     "collectionMinutes": 30,
+     "phone": "+1 212 555 0101",
+     "geo": {
+      "lat": 40.7243,
+      "lng": -73.9992
+     }
+    },
+    {
+     "id": "e48f7eb8-2970-4499-9dfb-ed7798bb8037",
+     "key": "mcf-store-upper-west-side",
+     "name": "Malva Coffee Upper West Side",
+     "addressLine": "2150 Broadway",
+     "city": "New York",
+     "postalCode": "10023",
+     "country": "US",
+     "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+     },
+     "timeZone": "America/New_York",
+     "collectionMinutes": 30,
+     "phone": "+1 212 555 0103",
+     "geo": {
+      "lat": 40.7819,
+      "lng": -73.9805
+     }
+    },
+    {
+     "id": "99f1e24f-d0a8-4fa5-b816-d91ca6a4d355",
+     "key": "mcf-store-long-island-city",
+     "name": "Malva Coffee Long Island City",
+     "addressLine": "47-18 Vernon Boulevard",
+     "city": "Queens",
+     "postalCode": "11101",
+     "country": "US",
+     "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+     },
+     "timeZone": "America/New_York",
+     "collectionMinutes": 30,
+     "phone": "+1 718 555 0105",
+     "geo": {
+      "lat": 40.7447,
+      "lng": -73.9535
+     }
+    }
+   ],
+   "selectedKey": null
+  }
+ },
+ "channelsCA": {
+  "status": 200,
+  "body": {
+   "stores": [],
+   "selectedKey": null
+  }
+ },
+ "availability MCFCOFCOLDBREW250WB": {
+  "status": 200,
+  "body": {
+   "sku": "MCFCOFCOLDBREW250WB",
+   "ship": "in",
+   "stores": [
+    {
+     "storeKey": "mcf-store-brooklyn-williamsburg",
+     "quantity": 5,
+     "state": "low"
+    },
+    {
+     "storeKey": "mcf-store-harlem",
+     "quantity": 17,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-midtown-east",
+     "quantity": 13,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-nyc-soho",
+     "quantity": 26,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-upper-west-side",
+     "quantity": 20,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-long-island-city",
+     "quantity": 3,
+     "state": "low"
+    }
+   ]
+  }
+ },
+ "availability MCFCOFCOLDBREW250FRE": {
+  "status": 200,
+  "body": {
+   "sku": "MCFCOFCOLDBREW250FRE",
+   "ship": "in",
+   "stores": [
+    {
+     "storeKey": "mcf-store-brooklyn-williamsburg",
+     "quantity": 48,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-harlem",
+     "quantity": 42,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-midtown-east",
+     "quantity": 24,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-nyc-soho",
+     "quantity": 22,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-upper-west-side",
+     "quantity": 31,
+     "state": "in"
+    },
+    {
+     "storeKey": "mcf-store-long-island-city",
+     "quantity": 51,
+     "state": "in"
+    }
+   ]
+  }
+ },
+ "availability NO-SUCH-SKU-1": {
+  "status": 200,
+  "body": {
+   "sku": "NO-SUCH-SKU-1",
+   "ship": "out",
+   "stores": [
+    {
+     "storeKey": "mcf-store-brooklyn-williamsburg",
+     "quantity": 0,
+     "state": "out"
+    },
+    {
+     "storeKey": "mcf-store-harlem",
+     "quantity": 0,
+     "state": "out"
+    },
+    {
+     "storeKey": "mcf-store-midtown-east",
+     "quantity": 0,
+     "state": "out"
+    },
+    {
+     "storeKey": "mcf-store-nyc-soho",
+     "quantity": 0,
+     "state": "out"
+    },
+    {
+     "storeKey": "mcf-store-upper-west-side",
+     "quantity": 0,
+     "state": "out"
+    },
+    {
+     "storeKey": "mcf-store-long-island-city",
+     "quantity": 0,
+     "state": "out"
+    }
+   ]
+  }
+ }
+}

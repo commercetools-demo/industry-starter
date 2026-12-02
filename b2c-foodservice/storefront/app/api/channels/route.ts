@@ -1,4 +1,6 @@
 import { handle, jsonError } from '@/lib/api';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { getStoresForCountryViaCil } from '@/lib/cil/stores';
 import { getStoresForCountry } from '@/lib/ct/channels';
 import { getMarket, getSession } from '@/lib/session';
 import { COUNTRY_CONFIG } from '@/lib/utils';
@@ -21,7 +23,7 @@ export const GET = handle('/api/channels', async (req) => {
     if (!known) return jsonError('bad_request', 400);
     country = param;
   }
-  const stores = await getStoresForCountry(country, market.locale);
+  const stores = await withCilFallback('stores', () => getStoresForCountryViaCil(country, market.locale), () => getStoresForCountry(country, market.locale));
   const selectedKey =
     session.collectionStoreKey && stores.some((s) => s.key === session.collectionStoreKey)
       ? session.collectionStoreKey

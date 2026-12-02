@@ -5,6 +5,7 @@ import { CLOSED_ALL_WEEK } from '@/lib/hours';
 
 const session = vi.hoisted(() => ({ value: {} as Record<string, string>, market: { country: 'US', currency: 'USD', locale: 'en-US' } }));
 
+vi.mock('@/lib/cil/stores', () => ({}));
 vi.mock('@/lib/session', () => ({
   getSession: async () => session.value,
   getMarket: async () => session.market,

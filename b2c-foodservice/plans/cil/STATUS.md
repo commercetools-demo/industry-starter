@@ -13,7 +13,7 @@ Developers set `In progress` and `Ready for review`; only the lead sets `Done`. 
 | X3 | Extension subgraph | Dev 3 | Pushed to CIL (revision 2), smoke all OK | `cil-extensions/`, 34 tests |
 | X4 | Saved items | Dev 4 | Ready for review | Live check with a demo customer passed (save, repeat save, wrong-product SKU 422, read with cards, ids view, remove). Evidence in `plans/evidence/X4/README.md` |
 | X5 | Profile and password | Dev 4 | Ready for review | Live check with a throwaway customer passed. Evidence in `plans/evidence/X5/README.md` |
-| X6 | Stores and availability | Dev 3 | Not started | |
+| X6 | Stores and availability | Dev 3 | Ready for review | Live parity identical with the switch off and on. Browser screenshots not taken. Evidence in `plans/evidence/X6/README.md` |
 | X7 | Reviews and subscription reads | Dev 4 | Not started | |
 | X8 | Rollout and cleanup | Dev 1 + all | Not started | |
 | X9 | Conditional | lead | Gated | No task may start before its gate is open |

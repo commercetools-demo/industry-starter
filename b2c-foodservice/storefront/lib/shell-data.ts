@@ -1,6 +1,8 @@
 import 'server-only';
 import { BRANDS, DEFAULT_BRAND, type BrandSlug } from '@/lib/brands';
 import { webVisibleTree } from '@/lib/category-tree';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { getStoresForCountryViaCil } from '@/lib/cil/stores';
 import { getCategoryTree } from '@/lib/ct/categories';
 import { getStoresForCountry } from '@/lib/ct/channels';
 import { getValidCountryConfig } from '@/lib/ct/market';
@@ -35,7 +37,7 @@ export async function getShellData(locale: string, brand: BrandSlug = DEFAULT_BR
     }),
     getPromiseFigures(market, session.collectionStoreKey),
     market.collection && BRANDS[brand].pickup
-      ? getStoresForCountry(market.country, locale).catch((e: unknown) => {
+      ? withCilFallback('stores', () => getStoresForCountryViaCil(market.country, locale), () => getStoresForCountry(market.country, locale)).catch((e: unknown) => {
           console.error(JSON.stringify({ event: 'shell_stores_failed', status: (e as { statusCode?: number })?.statusCode }));
           return [] as Store[];
         })
