@@ -25,13 +25,17 @@ export const Product = {
     };
   },
 
-  /** Recurring prices of every variant for one currency and country; one per SKU and policy (the first wins, as the app's mapRecurring does). */
+  /**
+   * Recurring prices of every variant for one currency and country; one per SKU and policy (the first wins, as the app's mapRecurring does).
+   * The projection must be read WITH a price selection: without priceCurrency and priceCountry, commercetools returns no
+   * `recurrencePrices` at all (measured live: 0 instead of 15 for a pod), and the product page hides the Subscribe card.
+   */
   recurringPrices: async (p: Parent, args: { currency: string; country: string }, ctx: Ctx) => {
     if (!/^[A-Za-z]{3}$/.test(args.currency) || !/^[A-Za-z]{2}$/.test(args.country) || !p._ctId) return [];
-    const projection = await batchProjection(ctx, p._ctId);
-    if (!projection) return [];
     const currency = args.currency.toUpperCase();
     const country = args.country.toUpperCase();
+    const projection = await batchProjection(ctx, p._ctId, { priceCurrency: currency, priceCountry: country });
+    if (!projection) return [];
     const out: { sku: string; policyId: string; value: { centAmount: number; currencyCode: string } }[] = [];
     for (const v of variantsOf(projection)) {
       if (!v.sku) continue;

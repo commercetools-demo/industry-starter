@@ -67,6 +67,17 @@ describe('Product', () => {
     expect(ca).toEqual([{ sku: 'POD-10', policyId: 'pol-8w', value: { centAmount: 850, currencyCode: 'CAD' } }]);
   });
 
+  it('recurringPrices reads the projection with the price selection of the requested market', async () => {
+    // commercetools returns recurrencePrices only when priceCurrency and priceCountry are set; the stub mirrors that.
+    const f = stubFetch((url) => ({
+      body: { results: [url.searchParams.get('priceCurrency') && url.searchParams.get('priceCountry') ? projection : { ...projection, masterVariant: { id: 1, sku: 'POD-10' }, variants: [] }] },
+    }));
+    const us = await Product.recurringPrices({ _ctId: PID }, { currency: 'usd', country: 'us' }, makeCtx());
+    expect(us).toHaveLength(2);
+    expect(f.calls[0]!.searchParams.get('priceCurrency')).toBe('USD');
+    expect(f.calls[0]!.searchParams.get('priceCountry')).toBe('US');
+  });
+
   it('a product without recurring prices returns an empty list', async () => {
     stubFetch(() => ({ body: { results: [{ id: PID, masterVariant: { id: 1, sku: 'A' } }] } }));
     expect(await Product.recurringPrices({ _ctId: PID }, { currency: 'USD', country: 'US' }, makeCtx())).toEqual([]);
