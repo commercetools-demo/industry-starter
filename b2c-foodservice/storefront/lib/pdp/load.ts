@@ -8,6 +8,7 @@ import { findCategory, idByKey } from '@/lib/category-tree';
 import { getAttributeLabels } from '@/lib/ct/attribute-labels';
 import { getCategoryTree } from '@/lib/ct/categories';
 import { isInBrandSelection } from '@/lib/ct/product-selections';
+import { getRecurrencePoliciesViaCil } from '@/lib/cil/subscriptions';
 import { getInventoryDetailViaCil } from '@/lib/cil/stores';
 import { getInventoryDetail } from '@/lib/ct/inventory';
 import { getModifierOptions } from '@/lib/ct/drink-modifiers';
@@ -65,7 +66,7 @@ async function load(sku: string, locale: string, brand: string): Promise<Product
       logFailure('pdp_inventory_failed')(e);
       return null;
     }),
-    isBundle ? Promise.resolve(null) : getRecurrencePolicies(locale).catch((e: unknown): null => {
+    isBundle ? Promise.resolve(null) : withCilFallback('subscriptions', () => getRecurrencePoliciesViaCil(locale), () => getRecurrencePolicies(locale)).catch((e: unknown): null => {
       logFailure('pdp_policies_failed')(e);
       return null;
     }),

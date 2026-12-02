@@ -1,4 +1,6 @@
 import { handle, jsonError } from '@/lib/api';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { getRecurrencePoliciesViaCil } from '@/lib/cil/subscriptions';
 import { getRecurrencePolicies } from '@/lib/ct/product-detail';
 import { isLocaleKey } from '@/lib/utils';
 
@@ -12,6 +14,6 @@ export const GET = handle('/api/recurrence-policies', async (req) => {
   const param = new URL(req.url).searchParams.get('locale');
   const locale = param ?? 'en-US';
   if (!isLocaleKey(locale)) return jsonError('bad_request', 400);
-  const policies = await getRecurrencePolicies(locale);
+  const policies = await withCilFallback('subscriptions', () => getRecurrencePoliciesViaCil(locale), () => getRecurrencePolicies(locale));
   return Response.json({ policies }, { headers: { 'Cache-Control': 'public, max-age=300' } });
 });

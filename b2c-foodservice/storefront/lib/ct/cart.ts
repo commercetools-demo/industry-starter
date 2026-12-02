@@ -1,4 +1,6 @@
 import 'server-only';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { getRecurrencePolicyByKeyViaCil } from '@/lib/cil/subscriptions';
 import type { Cart, CartAddLineItemAction, CartUpdateAction, ProductProjection } from '@commercetools/platform-sdk';
 import { getTranslations } from 'next-intl/server';
 import { BRANDS, DEFAULT_BRAND, brandOfLineFields, type BrandSlug } from '@/lib/brands';
@@ -183,7 +185,7 @@ async function resolveTargets(market: CartMarket, input: AddLineInput, brand: Br
     if (available < input.quantity) throw new LineRejected('not_available_for_collection', 409, { available });
     return { ...brandTargets, channelId: store.id };
   }
-  const policy = await getRecurrencePolicyByKey(input.recurrencePolicyKey, market.locale);
+  const policy = await withCilFallback('subscriptions', () => getRecurrencePolicyByKeyViaCil(input.recurrencePolicyKey, market.locale), () => getRecurrencePolicyByKey(input.recurrencePolicyKey, market.locale));
   if (!policy) throw new LineRejected('unknown_policy', 400);
   const variant = [projection.masterVariant, ...projection.variants].find((v) => v.sku === input.sku);
   const subscribable = isSubscribable(variant, projection.attributes);

@@ -1,5 +1,7 @@
 import { domainError } from '@/lib/api-domain';
 import { handle, requireCustomer } from '@/lib/api';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { getSubscriptionViaCil } from '@/lib/cil/subscriptions';
 import { applyRecurringAction, getRecurringOrder } from '@/lib/ct/recurring-orders';
 import { SubscriptionRejected, parseSubscriptionAction } from '@/lib/ct/subscription-plan';
 import { AppError } from '@/lib/errors';
@@ -14,7 +16,7 @@ export const GET = handle('/api/recurring-orders/[id]', async (_req, ctx) => {
   const { customerId } = await requireCustomer();
   const { id } = await ctx.params;
   const market = await getMarket();
-  const subscription = await getRecurringOrder(customerId, id, market.locale);
+  const subscription = await withCilFallback('subscriptions', () => getSubscriptionViaCil(id, market.locale), () => getRecurringOrder(customerId, id, market.locale));
   return Response.json({ subscription }, { headers: NO_STORE });
 });
 

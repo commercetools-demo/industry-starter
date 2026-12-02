@@ -1,4 +1,6 @@
 import { handle, jsonError, requireCustomer } from '@/lib/api';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { listProductReviewsViaCil } from '@/lib/cil/reviews';
 import {
   createReview, findMyReview, getReviewProducts, listMyReviews, listProductReviews, productExists,
 } from '@/lib/ct/reviews';
@@ -44,7 +46,7 @@ export const GET = handle('/api/reviews', async (req) => {
   const page = /^\d{1,3}$/.test(pageParam) ? Number(pageParam) : -1;
   if (!isProductId(productId) || !SORTS.includes(sort) || page < 0 || page > MAX_PAGE) throw new AppError('bad_request', 400);
 
-  const { results, total } = await listProductReviews({ productId, sort, page });
+  const { results, total } = await withCilFallback('reviews', () => listProductReviewsViaCil({ productId, sort, page }), () => listProductReviews({ productId, sort, page }));
   const { customerId } = await getSession();
   let mine: { id: string } | null = null;
   if (customerId) {

@@ -1,0 +1,8 @@
+# X7: every recurrence policy (public) and the signed-in customer's recurring orders (extension, shopper token).
+query CilRecurrencePolicies {
+  recurrencePolicies { id json }
+}
+
+query CilMySubscriptions {
+  me { subscriptions { id json } }
+}

@@ -1,0 +1,547 @@
+{
+ "reviews newest p0": {
+  "status": 200,
+  "body": {
+   "reviews": [
+    {
+     "id": "f23f4ce6-e389-4bd1-9716-b59d8953f5cf",
+     "rating": 5,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:09.865Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "dd5d8a67-01f8-477a-b56a-dc063fbec318",
+     "rating": 3,
+     "title": "Decent",
+     "text": "Does what it should. The packaging could be better.",
+     "authorName": "Hannah B.",
+     "createdAt": "2026-10-23T15:44:09.536Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "7bda6bb3-9c9a-4568-9eae-c00f21e97464",
+     "rating": 4,
+     "title": "Worth every cent",
+     "text": "Arrived fast and tastes exactly as described. I will order Ember Ristretto again.",
+     "authorName": "Jordan M.",
+     "createdAt": "2026-10-23T15:44:09.230Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "75aa2bad-82fe-446e-afe9-4d1d5929595e",
+     "rating": 4,
+     "title": "Great value",
+     "text": "Easy to use and the result is excellent. Very happy with Ember Ristretto.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:08.891Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "8a8421df-bcc9-47f1-b872-ff0fafe7321f",
+     "rating": 3,
+     "title": "Decent",
+     "text": "Does what it should. Packaging could be better.",
+     "authorName": "Chris D.",
+     "createdAt": "2026-10-23T15:44:08.474Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    }
+   ],
+   "total": 12,
+   "page": 0,
+   "pageSize": 5,
+   "hasMore": true,
+   "mine": null
+  }
+ },
+ "reviews newest p1": {
+  "status": 200,
+  "body": {
+   "reviews": [
+    {
+     "id": "0877e908-087e-49ba-b5e0-15d7237dd420",
+     "rating": 4,
+     "title": "Better than the cafe",
+     "text": "I did not expect this quality at home. Ember Ristretto is a clear five stars.",
+     "authorName": "Sam T.",
+     "createdAt": "2026-10-23T15:44:08.113Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "a5e08e9c-c657-4292-9f1f-dbbcdaf988a4",
+     "rating": 2,
+     "title": "Disappointed",
+     "text": "Did not meet my expectations. Maybe a different roast would suit me.",
+     "authorName": "Maya O.",
+     "createdAt": "2026-10-23T15:44:07.791Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "ab14a353-4a5f-43cd-9896-535e2b142e9a",
+     "rating": 5,
+     "title": "Worth every cent",
+     "text": "Arrived fast and tastes exactly as described. I will order Ember Ristretto again.",
+     "authorName": "Noah P.",
+     "createdAt": "2026-10-23T15:44:07.435Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "fc2a94b6-fab9-41ca-8648-0150b9da2597",
+     "rating": 4,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Ava M.",
+     "createdAt": "2026-10-23T15:44:07.123Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "f1e35a25-a28b-4277-84f0-964f29caa53d",
+     "rating": 4,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Lucas T.",
+     "createdAt": "2026-10-23T15:44:06.807Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    }
+   ],
+   "total": 12,
+   "page": 1,
+   "pageSize": 5,
+   "hasMore": true,
+   "mine": null
+  }
+ },
+ "reviews highest p0": {
+  "status": 200,
+  "body": {
+   "reviews": [
+    {
+     "id": "f23f4ce6-e389-4bd1-9716-b59d8953f5cf",
+     "rating": 5,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:09.865Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "ab14a353-4a5f-43cd-9896-535e2b142e9a",
+     "rating": 5,
+     "title": "Worth every cent",
+     "text": "Arrived fast and tastes exactly as described. I will order Ember Ristretto again.",
+     "authorName": "Noah P.",
+     "createdAt": "2026-10-23T15:44:07.435Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "e7080434-44eb-41fc-b4cd-41379813ddb2",
+     "rating": 5,
+     "title": "Great value",
+     "text": "Easy to use and the result is excellent. Happy with Ember Ristretto.",
+     "authorName": "Liam C.",
+     "createdAt": "2026-10-23T15:44:06.074Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "7bda6bb3-9c9a-4568-9eae-c00f21e97464",
+     "rating": 4,
+     "title": "Worth every cent",
+     "text": "Arrived fast and tastes exactly as described. I will order Ember Ristretto again.",
+     "authorName": "Jordan M.",
+     "createdAt": "2026-10-23T15:44:09.230Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "75aa2bad-82fe-446e-afe9-4d1d5929595e",
+     "rating": 4,
+     "title": "Great value",
+     "text": "Easy to use and the result is excellent. Very happy with Ember Ristretto.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:08.891Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    }
+   ],
+   "total": 12,
+   "page": 0,
+   "pageSize": 5,
+   "hasMore": true,
+   "mine": null
+  }
+ },
+ "reviews highest p1": {
+  "status": 200,
+  "body": {
+   "reviews": [
+    {
+     "id": "0877e908-087e-49ba-b5e0-15d7237dd420",
+     "rating": 4,
+     "title": "Better than the cafe",
+     "text": "I did not expect this quality at home. Ember Ristretto is a clear five stars.",
+     "authorName": "Sam T.",
+     "createdAt": "2026-10-23T15:44:08.113Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "fc2a94b6-fab9-41ca-8648-0150b9da2597",
+     "rating": 4,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Ava M.",
+     "createdAt": "2026-10-23T15:44:07.123Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "f1e35a25-a28b-4277-84f0-964f29caa53d",
+     "rating": 4,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Lucas T.",
+     "createdAt": "2026-10-23T15:44:06.807Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "7353066f-eecd-4cb2-992d-3ce0fce0e148",
+     "rating": 4,
+     "title": "Better than the café",
+     "text": "I did not expect this quality at home. Ember Ristretto is a clear five stars.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:06.428Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "dd5d8a67-01f8-477a-b56a-dc063fbec318",
+     "rating": 3,
+     "title": "Decent",
+     "text": "Does what it should. The packaging could be better.",
+     "authorName": "Hannah B.",
+     "createdAt": "2026-10-23T15:44:09.536Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    }
+   ],
+   "total": 12,
+   "page": 1,
+   "pageSize": 5,
+   "hasMore": true,
+   "mine": null
+  }
+ },
+ "reviews lowest p0": {
+  "status": 200,
+  "body": {
+   "reviews": [
+    {
+     "id": "a5e08e9c-c657-4292-9f1f-dbbcdaf988a4",
+     "rating": 2,
+     "title": "Disappointed",
+     "text": "Did not meet my expectations. Maybe a different roast would suit me.",
+     "authorName": "Maya O.",
+     "createdAt": "2026-10-23T15:44:07.791Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "dd5d8a67-01f8-477a-b56a-dc063fbec318",
+     "rating": 3,
+     "title": "Decent",
+     "text": "Does what it should. The packaging could be better.",
+     "authorName": "Hannah B.",
+     "createdAt": "2026-10-23T15:44:09.536Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "8a8421df-bcc9-47f1-b872-ff0fafe7321f",
+     "rating": 3,
+     "title": "Decent",
+     "text": "Does what it should. Packaging could be better.",
+     "authorName": "Chris D.",
+     "createdAt": "2026-10-23T15:44:08.474Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "7bda6bb3-9c9a-4568-9eae-c00f21e97464",
+     "rating": 4,
+     "title": "Worth every cent",
+     "text": "Arrived fast and tastes exactly as described. I will order Ember Ristretto again.",
+     "authorName": "Jordan M.",
+     "createdAt": "2026-10-23T15:44:09.230Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "75aa2bad-82fe-446e-afe9-4d1d5929595e",
+     "rating": 4,
+     "title": "Great value",
+     "text": "Easy to use and the result is excellent. Very happy with Ember Ristretto.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:08.891Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    }
+   ],
+   "total": 12,
+   "page": 0,
+   "pageSize": 5,
+   "hasMore": true,
+   "mine": null
+  }
+ },
+ "reviews lowest p1": {
+  "status": 200,
+  "body": {
+   "reviews": [
+    {
+     "id": "0877e908-087e-49ba-b5e0-15d7237dd420",
+     "rating": 4,
+     "title": "Better than the cafe",
+     "text": "I did not expect this quality at home. Ember Ristretto is a clear five stars.",
+     "authorName": "Sam T.",
+     "createdAt": "2026-10-23T15:44:08.113Z",
+     "locale": "en-US",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "fc2a94b6-fab9-41ca-8648-0150b9da2597",
+     "rating": 4,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Ava M.",
+     "createdAt": "2026-10-23T15:44:07.123Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "f1e35a25-a28b-4277-84f0-964f29caa53d",
+     "rating": 4,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Lucas T.",
+     "createdAt": "2026-10-23T15:44:06.807Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "7353066f-eecd-4cb2-992d-3ce0fce0e148",
+     "rating": 4,
+     "title": "Better than the café",
+     "text": "I did not expect this quality at home. Ember Ristretto is a clear five stars.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:06.428Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    },
+    {
+     "id": "f23f4ce6-e389-4bd1-9716-b59d8953f5cf",
+     "rating": 5,
+     "title": "Our daily favourite",
+     "text": "Rich, smooth and consistent. Ember Ristretto is now part of our morning routine.",
+     "authorName": "Priya N.",
+     "createdAt": "2026-10-23T15:44:09.865Z",
+     "locale": "en-CA",
+     "verifiedPurchase": false
+    }
+   ],
+   "total": 12,
+   "page": 1,
+   "pageSize": 5,
+   "hasMore": true,
+   "mine": null
+  }
+ },
+ "policies": {
+  "status": 200,
+  "body": {
+   "policies": [
+    {
+     "id": "dd282da0-4222-48c9-b3ea-afc57a8343c9",
+     "key": "mcf-every-2-weeks",
+     "name": "Every 2 weeks",
+     "schedule": {
+      "unit": "Weeks",
+      "value": 2
+     }
+    },
+    {
+     "id": "344d08e9-4a76-401f-8463-b6de82877eda",
+     "key": "mcf-every-month",
+     "name": "Every month",
+     "schedule": {
+      "unit": "Months",
+      "value": 1
+     }
+    },
+    {
+     "id": "23c790c7-c7ac-4bd3-8aaf-831e77f6d8d9",
+     "key": "mcf-every-2-months",
+     "name": "Every 2 months",
+     "schedule": {
+      "unit": "Months",
+      "value": 2
+     }
+    },
+    {
+     "id": "ddb9aea4-ca3d-4fc9-be15-87bcba8047dc",
+     "key": "mcf-every-3-months",
+     "name": "Every 3 months",
+     "schedule": {
+      "unit": "Months",
+      "value": 3
+     }
+    }
+   ]
+  }
+ },
+ "signIn": 200,
+ "subscriptions": {
+  "status": 200,
+  "body": {
+   "subscriptions": [
+    {
+     "id": "c3ed637a-40c4-4c82-8b38-6c3c8095f53e",
+     "version": 3,
+     "state": "active",
+     "policyId": "dd282da0-4222-48c9-b3ea-afc57a8343c9",
+     "schedule": {
+      "unit": "Weeks",
+      "value": 2
+     },
+     "nextOrderDate": "2026-12-04T17:02:42.185Z",
+     "lastOrderDate": "2026-11-20T17:30:41.094Z",
+     "startedAt": "2026-10-23T17:02:42.185Z",
+     "pendingSkips": 0,
+     "priceSelectionMode": "fixed",
+     "lines": [
+      {
+       "lineId": "c6792f46-eb19-45bf-b7b7-e368f957b7be",
+       "sku": "MCF-COF-DECAF-1K-WB",
+       "productId": "d1496642-087d-4183-9a7c-68edb8c88eae",
+       "slug": null,
+       "name": "Swiss Water Decaf",
+       "variantLabel": "1 kg, Whole Bean",
+       "imageUrl": "https://images.pexels.com/photos/14807211/pexels-photo-14807211.jpeg",
+       "quantity": 1,
+       "unitPrice": {
+        "centAmount": 4883,
+        "currencyCode": "USD"
+       },
+       "totalPrice": {
+        "centAmount": 4883,
+        "currencyCode": "USD"
+       }
+      }
+     ],
+     "total": {
+      "centAmount": 5578,
+      "currencyCode": "USD"
+     },
+     "originOrderId": "4a8c244f-f46a-4f5a-8ad2-c41b3fa7d025",
+     "originOrderNumber": "MC-WVR7ED2ER7"
+    }
+   ],
+   "pending": [
+    {
+     "orderId": "8d40a6c4-a284-4a91-9e44-488fec178a85",
+     "orderNumber": null,
+     "placedAt": "2026-11-20T17:30:41.094Z",
+     "lines": [
+      {
+       "name": "Swiss Water Decaf",
+       "quantity": 1,
+       "policyId": "dd282da0-4222-48c9-b3ea-afc57a8343c9"
+      }
+     ]
+    },
+    {
+     "orderId": "1fe76506-9104-46b0-82a7-d86f264ed42a",
+     "orderNumber": null,
+     "placedAt": "2026-11-06T17:30:33.764Z",
+     "lines": [
+      {
+       "name": "Swiss Water Decaf",
+       "quantity": 1,
+       "policyId": "dd282da0-4222-48c9-b3ea-afc57a8343c9"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "subscriptionOne": {
+  "status": 200,
+  "body": {
+   "subscription": {
+    "id": "c3ed637a-40c4-4c82-8b38-6c3c8095f53e",
+    "version": 3,
+    "state": "active",
+    "policyId": "dd282da0-4222-48c9-b3ea-afc57a8343c9",
+    "schedule": {
+     "unit": "Weeks",
+     "value": 2
+    },
+    "nextOrderDate": "2026-12-04T17:02:42.185Z",
+    "lastOrderDate": "2026-11-20T17:30:41.094Z",
+    "startedAt": "2026-10-23T17:02:42.185Z",
+    "pendingSkips": 0,
+    "priceSelectionMode": "fixed",
+    "lines": [
+     {
+      "lineId": "c6792f46-eb19-45bf-b7b7-e368f957b7be",
+      "sku": "MCF-COF-DECAF-1K-WB",
+      "productId": "d1496642-087d-4183-9a7c-68edb8c88eae",
+      "slug": null,
+      "name": "Swiss Water Decaf",
+      "variantLabel": "1 kg, Whole Bean",
+      "imageUrl": "https://images.pexels.com/photos/14807211/pexels-photo-14807211.jpeg",
+      "quantity": 1,
+      "unitPrice": {
+       "centAmount": 4883,
+       "currencyCode": "USD"
+      },
+      "totalPrice": {
+       "centAmount": 4883,
+       "currencyCode": "USD"
+      }
+     }
+    ],
+    "total": {
+     "centAmount": 5578,
+     "currencyCode": "USD"
+    },
+    "originOrderId": "4a8c244f-f46a-4f5a-8ad2-c41b3fa7d025",
+    "originOrderNumber": "MC-WVR7ED2ER7"
+   }
+  }
+ },
+ "foreign": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "not_found",
+    "message": "Not found"
+   }
+  }
+ }
+}

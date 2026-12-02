@@ -1,0 +1,7 @@
+# X7: one page of a product's reviews (extension). Each record's json is an allowlisted Review with no customer reference.
+query CilProductReviews($productId: ID!, $offset: Int!, $limit: Int!, $sort: MalvaReviewSort!) {
+  productReviews(productId: $productId, offset: $offset, limit: $limit, sort: $sort) {
+    total
+    reviews { id json }
+  }
+}

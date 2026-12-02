@@ -1,4 +1,6 @@
 import { handle, requireCustomer } from '@/lib/api';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { listSubscriptionsViaCil } from '@/lib/cil/subscriptions';
 import { listPendingSubscriptions, listRecurringOrders } from '@/lib/ct/recurring-orders';
 import { UUID } from '@/lib/ct/subscription-plan';
 import { AppError } from '@/lib/errors';
@@ -18,7 +20,11 @@ export const GET = handle('/api/recurring-orders', async (req) => {
   const origin = new URL(req.url).searchParams.get('originOrderId');
   if (origin !== null && !UUID.test(origin)) throw new AppError('bad_request', 400);
   const market = await getMarket();
-  const all = (await listRecurringOrders(customerId)).map((r) => mapRecurringOrder(r, market.locale));
+  const all = await withCilFallback(
+    'subscriptions',
+    () => listSubscriptionsViaCil(market.locale),
+    async () => (await listRecurringOrders(customerId)).map((r) => mapRecurringOrder(r, market.locale)),
+  );
   const subscriptions = origin ? all.filter((s) => s.originOrderId === origin) : all;
   const pending = (await listPendingSubscriptions(customerId, all, market.locale)).filter((p) => !origin || (p.orderId === origin && subscriptions.length === 0));
   const body: SubscriptionsResponse = { subscriptions, pending };
