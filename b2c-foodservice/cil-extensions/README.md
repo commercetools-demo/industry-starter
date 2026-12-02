@@ -53,3 +53,10 @@ node scripts/export-sdl.mjs && (cd ../storefront && npm run cil:codegen)
    commercetools integration-layer extension status
    ```
 6. Smoke test from the storefront: `cd ../storefront && node scripts/cil/smoke.mjs`.
+
+## Notes from the first real push
+
+- Entities are declared as `type Product @key(fields: "id") { id: ID! ... }`, not `extend type` with `id @external`. The
+  composer rejected the `extend` form, and `@requires(fields: "_ctId")` composes only with the plain form.
+- `pnpm validate|push|build|dev` run inside `extensions/malva` without `--all`. With `--all` the CLI (1.3.1) embeds the already
+  federated SDL, and the runtime then fails to load it ("Query._entities can only be defined once").

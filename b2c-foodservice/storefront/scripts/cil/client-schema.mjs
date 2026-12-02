@@ -17,10 +17,13 @@ function parseSubgraph(sdl) {
 }
 
 /** Our extension SDL: root `type Query` becomes `extend type Query`; fields marked @external already exist in core. */
-function prepareExtension(ast) {
+function prepareExtension(ast, coreTypeNames = new Set()) {
   const definitions = [];
   for (const def of ast.definitions) {
-    if (def.kind === Kind.OBJECT_TYPE_DEFINITION && (def.name.value === 'Query' || def.name.value === 'Mutation')) {
+    if (def.kind === Kind.OBJECT_TYPE_DEFINITION && coreTypeNames.has(def.name.value) && def.name.value !== 'Query' && def.name.value !== 'Mutation') {
+      // An entity (Product, Customer) re-declared with its key: the key field and @external fields already exist in core.
+      definitions.push({ ...def, kind: Kind.OBJECT_TYPE_EXTENSION, fields: (def.fields ?? []).filter((f) => !has(f, 'external') && f.name.value !== 'id') });
+    } else if (def.kind === Kind.OBJECT_TYPE_DEFINITION && (def.name.value === 'Query' || def.name.value === 'Mutation')) {
       definitions.push({ ...def, kind: Kind.OBJECT_TYPE_EXTENSION });
     } else if (def.kind === Kind.OBJECT_TYPE_EXTENSION) {
       definitions.push({ ...def, fields: (def.fields ?? []).filter((f) => !has(f, 'external')) });
@@ -51,9 +54,11 @@ function dropInaccessible(ast) {
 
 export function buildClientSchemaSdl(coreSdl, malvaSdl) {
   const federationNames = new Set(['key', 'shareable', 'inaccessible', 'external', 'requires', 'provides', 'override', 'tag']);
+  const core = parseSubgraph(coreSdl);
+  const coreTypeNames = new Set(core.definitions.filter((d) => d.kind === Kind.OBJECT_TYPE_DEFINITION).map((d) => d.name.value));
   const combined = {
     kind: Kind.DOCUMENT,
-    definitions: [...parseSubgraph(coreSdl).definitions, ...prepareExtension(parseSubgraph(malvaSdl)).definitions],
+    definitions: [...core.definitions, ...prepareExtension(parseSubgraph(malvaSdl), coreTypeNames).definitions],
   };
   // @inaccessible is read from the AST: printSchema does not print directive uses, so it must go before any print.
   const stripped = visit(dropInaccessible(combined), {

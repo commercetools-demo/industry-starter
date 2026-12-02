@@ -67,8 +67,8 @@ type MalvaVariantRef {
   variantId: Int!
 }
 
-extend type Product @key(fields: "id") {
-  id: ID! @external
+type Product @key(fields: "id") {
+  id: ID!
   _ctId: ID! @external
   "The commercetools product id (DX-07)."
   ctId: ID! @requires(fields: "_ctId")
@@ -80,8 +80,8 @@ extend type Product @key(fields: "id") {
   variantRefs: [MalvaVariantRef!]! @requires(fields: "_ctId")
 }
 
-extend type Customer @key(fields: "id") {
-  id: ID! @external
+type Customer @key(fields: "id") {
+  id: ID!
   _ctId: ID! @external
   "The signed-in customer's recurring orders. Each record's json is an allowlisted commercetools RecurringOrder."
   subscriptions: [MalvaRecord!]! @requires(fields: "_ctId")

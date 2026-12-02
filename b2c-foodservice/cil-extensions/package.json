@@ -7,13 +7,13 @@
     "node": "22.x || 24.x"
   },
   "scripts": {
-    "build": "commercetools integration-layer extension build --all",
+    "build": "cd extensions/malva && commercetools integration-layer extension build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm -r test",
-    "dev": "commercetools integration-layer extension serve --all",
-    "validate": "commercetools integration-layer extension validate --all",
-    "push": "commercetools integration-layer extension push --all"
+    "dev": "cd extensions/malva && commercetools integration-layer extension serve",
+    "validate": "cd extensions/malva && commercetools integration-layer extension validate",
+    "push": "cd extensions/malva && commercetools integration-layer extension push"
   },
   "devDependencies": {
     "eslint": "^10.8.0",

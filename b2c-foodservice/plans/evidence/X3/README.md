@@ -24,6 +24,16 @@ reads `parent._ctId`, which the Experience API supplies from the signed-in shopp
 - `pnpm test`: 34 passed. `pnpm typecheck` and `pnpm lint`: clean.
 - Secrets: `.env` and `node_modules` are git-ignored (`git check-ignore`); `.env.example` has names only.
 
+## Push result (2026-12-02, project spec-test-b2c-food)
+
+- `validate` first failed to compose: the plan's SDL used `extend type Product ... id: ID! @external`. Changed to
+  `type Product @key(fields: "id")` with `id: ID!` (the schema-extension docs say the key is never `@external`). e07 never ran the
+  real composer ("nothing is pushed"), so this was untested before. The probe in `experiments/cil/ext` fails the same way.
+- Revision 1 (`push --all`) was stored but could not load: "Query._entities can only be defined once". No bundle was running.
+- Revision 2 (`push` without `--all`, from `extensions/malva`): **running**.
+- Smoke after push: the three core checks OK; the five extension checks FAIL because the `CT_*` config keys and the allowlist hosts
+  are not set yet (`config list` and `allowlist list` were empty). These are owner steps OA-X-a and OA-X-b.
+
 ## Not done (owner)
 
 - OA-X-a read-only client, OA-X-b allowlist, OA-X-c push, OA-X-f local serve (X3-08).
