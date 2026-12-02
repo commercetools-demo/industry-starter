@@ -15,7 +15,7 @@ vi.mock('next/headers', () => ({
 vi.mock('@/lib/cil/identity', () => identity);
 
 import { CilError } from '@/lib/cil/errors';
-import { endShopperSession, getShopperToken, startShopperSession, syncShopperMarket } from '@/lib/cil/shopper';
+import { endShopperSession, getShopperToken, renewShopperSession, startShopperSession, syncShopperMarket } from '@/lib/cil/shopper';
 import { SHOPPER_COOKIE, decodeShopperCookie, encodeShopperCookie } from '@/lib/cil/shopper-cookie';
 import { SESSION_COOKIE, createSessionToken, type Session } from '@/lib/session';
 
@@ -124,5 +124,18 @@ describe('syncShopperMarket', () => {
   it('makes no CIL call without a cookie', async () => {
     await syncShopperMarket(NextResponse.json({}), CA);
     expect(identity.patchPresentment).not.toHaveBeenCalled();
+  });
+});
+
+describe('renewShopperSession', () => {
+  it('signs in again with the new password and rewrites the cookie', async () => {
+    identity.signInWithPassword.mockResolvedValue({ token: 't9', exp: future(), identity: 'customer' });
+    const res = await renewShopperSession(NextResponse.json({}), { email: 'e@x.com', password: 'new', customerId: 'u1', market: US });
+    expect(await decodeShopperCookie(cookieOf(res)?.value, SECRET)).toMatchObject({ token: 't9', cid: 'u1' });
+  });
+  it('deletes the stale cookie when CIL fails', async () => {
+    identity.signInWithPassword.mockRejectedValue(new CilError('timeout'));
+    const res = await renewShopperSession(NextResponse.json({}), { email: 'e@x.com', password: 'new', customerId: 'u1', market: US });
+    expect(cookieOf(res)?.value).toBe('');
   });
 });

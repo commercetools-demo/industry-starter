@@ -1,0 +1,14 @@
+# X5: change the first and last name. Only the names the caller passes change (live: a firstName-only call keeps lastName).
+mutation CilUpdateName($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    customer { firstName lastName }
+    userErrors { code field }
+  }
+}
+
+# X5: change the password. The answer carries no customer: this ends the CIL session, the caller signs in again.
+mutation CilChangePassword($currentPassword: String!, $newPassword: String!) {
+  changePassword(currentPassword: $currentPassword, newPassword: $newPassword) {
+    userErrors { code }
+  }
+}

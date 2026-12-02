@@ -1,0 +1,90 @@
+register 201
+
+## 0 customer before
+{
+ "data": {
+  "shoppingLists": []
+ }
+}
+
+## 1 updateProfile firstName only
+{
+ "data": {
+  "updateProfile": {
+   "customer": {
+    "firstName": "Spike2",
+    "lastName": "Thrower"
+   },
+   "userErrors": []
+  }
+ }
+}
+
+## 1b customer after
+{
+ "data": {
+  "shoppingLists": []
+ }
+}
+
+## 2a changePassword wrong current
+{
+ "data": {
+  "changePassword": {
+   "userErrors": [
+    {
+     "code": "INVALID_CURRENT_PASSWORD",
+     "field": "currentPassword"
+    }
+   ]
+  }
+ }
+}
+
+## 2b changePassword right current
+{
+ "data": {
+  "changePassword": {
+   "customer": {
+    "firstName": "Spike2"
+   },
+   "userErrors": []
+  }
+ }
+}
+
+## 3a old CIL token after change
+{
+ "data": null,
+ "errors": [
+  {
+   "message": "Unexpected error",
+   "extensions": {
+    "code": "INVALID_TOKEN",
+    "service": "integration-layer",
+    "http": {
+     "status": 401
+    }
+   }
+  },
+  {
+   "message": "Unexpected error",
+   "extensions": {
+    "code": "SUBREQUEST_HTTP_ERROR",
+    "service": "integration-layer",
+    "http": {
+     "status": 401
+    }
+   }
+  }
+ ]
+}
+
+## 3b new password CIL sign-in works (token present)
+{
+ "ok": true
+}
+
+## 2c platform login old password 401 | new password 200
+
+## cleanup: delete throwaway customer 200

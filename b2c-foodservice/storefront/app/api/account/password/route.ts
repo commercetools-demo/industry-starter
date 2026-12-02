@@ -1,10 +1,15 @@
+import { NextResponse } from 'next/server';
 import { handle, requireCustomer } from '@/lib/api';
 import { domainError } from '@/lib/api-domain';
 import { validatePassword } from '@/lib/auth/password-policy';
 import { changePassword, isInvalidCurrentPassword } from '@/lib/ct/customer';
+import { changePasswordViaCil } from '@/lib/cil/account';
+import { CilUserError } from '@/lib/cil/errors';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { renewShopperSession } from '@/lib/cil/shopper';
 import { SAFE_MESSAGES } from '@/lib/errors';
 import { hashKey, rateLimit } from '@/lib/rate-limit';
-import { getSession } from '@/lib/session';
+import { getMarket, getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,10 +38,12 @@ export const POST = handle('/api/account/password', async (req) => {
   const check = validatePassword(newPassword, session.customerEmail);
   if (!check.ok) return domainError('password_policy', 422, { failed: check.failed });
   try {
-    await changePassword(customerId, currentPassword, newPassword);
+    await withCilFallback('account', () => changePasswordViaCil(currentPassword, newPassword), () => changePassword(customerId, currentPassword, newPassword), { write: true });
   } catch (e) {
-    if (isInvalidCurrentPassword(e)) return domainError('current_password_invalid', 400);
+    if (isInvalidCurrentPassword(e) || (e instanceof CilUserError && e.domainCode === 'current_password_invalid')) return domainError('current_password_invalid', 400);
     throw e;
   }
-  return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+  // The platform ends the customer's CIL tokens on a password change (Q-X-12): sign in to CIL again with the new password.
+  const res = NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+  return renewShopperSession(res, { email: session.customerEmail ?? '', password: newPassword, customerId, market: await getMarket() });
 });

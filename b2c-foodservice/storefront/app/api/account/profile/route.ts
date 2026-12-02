@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { handle, requireCustomer } from '@/lib/api';
+import { withCilFallback } from '@/lib/cil/fallback';
+import { updateNameViaCil } from '@/lib/cil/account';
+import { CilSkip } from '@/lib/cil/errors';
 import { PHONE } from '@/lib/account/address-validate';
 import { getProfile, updateProfile, type ProfileChange } from '@/lib/ct/customer';
 import { AppError } from '@/lib/errors';
@@ -54,7 +57,17 @@ export const PATCH = handle('/api/account/profile', async (req) => {
 
   let profile;
   try {
-    profile = await updateProfile(customerId, change);
+    // X5: a name-only change goes through CIL; a phone or default address needs lib/ct, and then the whole request does (no half writes).
+    profile = await withCilFallback(
+      'account',
+      async () => {
+        if (change.phone !== undefined || change.defaultShippingAddressId !== undefined || (change.firstName === undefined && change.lastName === undefined)) throw new CilSkip('unsupported_input');
+        await updateNameViaCil({ firstName: change.firstName, lastName: change.lastName });
+        return getProfile(customerId);
+      },
+      () => updateProfile(customerId, change),
+      { write: true },
+    );
   } catch (e) {
     if (e instanceof AppError && e.code === 'validation_failed') return fail({ phone: 'no_address' });
     throw e;

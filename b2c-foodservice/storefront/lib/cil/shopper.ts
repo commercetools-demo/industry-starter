@@ -58,6 +58,25 @@ export async function startShopperSession(
   return res;
 }
 
+/**
+ * After a password change (X5, Q-X-12: the platform ends every CIL token of the customer). Signs in again with the new password.
+ * On failure the stale cookie is deleted, so the shopper simply has no CIL session and `lib/ct` answers. Never throws.
+ */
+export async function renewShopperSession(
+  res: NextResponse,
+  input: { email: string; password: string; customerId: string; market: CilMarket },
+): Promise<NextResponse> {
+  if (!cilEnabled('session')) return res;
+  try {
+    const s = await signInWithPassword({ email: input.email, password: input.password, market: input.market });
+    await setCookie(res, { token: s.token, exp: s.exp, cid: input.customerId, market: input.market });
+  } catch (e) {
+    console.info(JSON.stringify({ evt: 'cil_companion_failed', step: 'renew', kind: failureKind(e) }));
+    deleteCookie(res);
+  }
+  return res;
+}
+
 /** At sign-out. Revokes (best effort) and deletes the cookie. Never throws. */
 export async function endShopperSession(res: NextResponse): Promise<NextResponse> {
   try {
