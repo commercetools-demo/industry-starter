@@ -1,0 +1,165 @@
+unused                   lib/ct/addresses.ts#toCtAddress  by 0
+used                     lib/ct/addresses.ts#listAddresses  by 1
+used                     lib/ct/addresses.ts#addAddress  by 1
+used                     lib/ct/addresses.ts#changeAddress  by 2
+used                     lib/ct/addresses.ts#removeAddress  by 1
+unused                   lib/ct/addresses.ts#setDefaultShipping  by 0
+unused                   lib/ct/assistant-backend.ts#toToolError  by 0
+kept: other consumer     lib/ct/assistant-backend.ts#createStorefrontBackend  by 3 (other: app/api, app/api, app/api)
+kept: other consumer     lib/ct/assistant-cart.ts#ensureAssistantBag  by 1 (other: app/api)
+used                     lib/ct/attribute-labels.ts#getAttributeLabels  by 5
+used                     lib/ct/auth.ts#signIn  by 11
+used                     lib/ct/auth.ts#createCustomer  by 1
+used                     lib/ct/auth.ts#getCustomerById  by 2
+internal only (lib/ct)   lib/ct/cart-enrich.ts#getCartEnrichment  by 1
+used                     lib/ct/cart.ts#getCartUnitCount  by 1
+kept: other consumer     lib/ct/cart.ts#getCartForSession  by 3 (other: lib/ct, lib/ct)
+kept: other consumer     lib/ct/cart.ts#createCart  by 1 (other: lib/ct)
+internal only (lib/ct)   lib/ct/cart.ts#buildAddLineAction  by 1
+unused                   lib/ct/cart.ts#isSubscribable  by 0
+used                     lib/ct/cart.ts#addLine  by 4 (other: lib/ct)
+used                     lib/ct/cart.ts#addPresetBundle  by 2
+internal only (lib/ct)   lib/ct/cart.ts#ownsCart  by 2
+used                     lib/ct/cart.ts#syncShippingMethod  by 1
+unused                   lib/ct/cart.ts#refreshPrices  by 0
+used                     lib/ct/cart.ts#getCartView  by 6 (other: lib/ct)
+used                     lib/ct/cart.ts#changeQuantity  by 2 (other: lib/ct)
+used                     lib/ct/cart.ts#removeLine  by 2 (other: lib/ct)
+unused                   lib/ct/cart.ts#opsToActions  by 0
+used                     lib/ct/cart.ts#switchFulfilment  by 3
+used                     lib/ct/cart.ts#changeCollectionStore  by 2
+used                     lib/ct/cart.ts#applyDiscountCode  by 2
+used                     lib/ct/cart.ts#removeDiscountCode  by 3
+used                     lib/ct/cart.ts#currentCartView  by 1
+used                     lib/ct/cart.ts#rebuildCart  by 3
+used                     lib/ct/cart.ts#getOwnedCartForRebuild  by 2
+used                     lib/ct/categories.ts#getCategoryTree  by 9 (other: lib/ct, lib/instore)
+used                     lib/ct/categories.ts#getCategoryBySlug  by 2 (other: lib/ct)
+used                     lib/ct/categories.ts#getCategoryByKey  by 2
+unused                   lib/ct/channels.ts#getStoreChannels  by 0
+used                     lib/ct/channels.ts#getStoresForCountry  by 13
+used                     lib/ct/channels.ts#getChannelByKey  by 1
+used                     lib/ct/channels.ts#getBrandChannelIds  by 2
+internal only (lib/ct)   lib/ct/channels.ts#getBrandChannelId  by 1
+unused                   lib/ct/checkout-session.ts#regionOf  by 0
+unused                   lib/ct/checkout-session.ts#sessionBody  by 0
+used                     lib/ct/checkout-session.ts#createCheckoutSession  by 1
+used                     lib/ct/checkout.ts#getCheckoutState  by 2
+unused                   lib/ct/checkout.ts#missingForPayment  by 0
+used                     lib/ct/checkout.ts#firstBlocker  by 2
+used                     lib/ct/checkout.ts#totalCentsOf  by 1
+unused                   lib/ct/checkout.ts#lineDraft  by 0
+unused                   lib/ct/checkout.ts#bundleLineDraft  by 0
+unused                   lib/ct/checkout.ts#selectGroupLines  by 0
+used                     lib/ct/checkout.ts#sameLine  by 1
+used                     lib/ct/checkout.ts#preparePayments  by 1
+used                     lib/ct/checkout.ts#getPaymentCart  by 1
+used                     lib/ct/checkout.ts#removePaidLines  by 1
+unused                   lib/ct/checkout.ts#ensureCheckoutCart  by 0
+used                     lib/ct/checkout.ts#isCollectReady  by 1
+used                     lib/ct/client.ts#apiRoot  by 30
+used                     lib/ct/client.ts#projectKey  by 8
+unused                   lib/ct/customer.ts#toProfile  by 0
+used                     lib/ct/customer.ts#getProfile  by 1
+used                     lib/ct/customer.ts#updateProfile  by 2
+used                     lib/ct/customer.ts#isInvalidCurrentPassword  by 1
+used                     lib/ct/customer.ts#changePassword  by 4
+used                     lib/ct/customer.ts#deleteCustomerAccount  by 1
+internal only (lib/ct)   lib/ct/drink-modifiers.ts#getAllowedModifierIds  by 1
+internal only (lib/ct)   lib/ct/drink-modifiers.ts#getModifierNames  by 1
+used                     lib/ct/drink-modifiers.ts#getModifierOptions  by 1
+used                     lib/ct/home-products.ts#getProductSummaryByKey  by 1
+used                     lib/ct/image-config.ts#cleanImageUrl  by 2
+used                     lib/ct/image-config.ts#transformListingImageUrl  by 5
+used                     lib/ct/image-config.ts#transformDetailImageUrl  by 4
+used                     lib/ct/image-config.ts#transformThumbnailImageUrl  by 6
+kept: other consumer     lib/ct/instore-scan.ts#getScanProduct  by 1 (other: app/api)
+used                     lib/ct/inventory.ts#SKU_PATTERN  by 10 (other: app/api, lib/instore)
+used                     lib/ct/inventory.ts#assertValidSku  by 1
+used                     lib/ct/inventory.ts#getStoreAvailability  by 1
+unused                   lib/ct/inventory.ts#getAvailabilityForSkus  by 0
+used                     lib/ct/inventory.ts#getInventoryDetail  by 9 (other: lib/ct, lib/instore)
+used                     lib/ct/inventory.ts#getStoreStock  by 2
+unused                   lib/ct/market.ts#toMarketOptions  by 0
+used                     lib/ct/market.ts#getValidCountryConfig  by 1
+used                     lib/ct/market.ts#validateMarket  by 1
+unused                   lib/ct/order-type.ts#ORDER_TYPE_KEY  by 0
+unused                   lib/ct/order-type.ts#ORDER_TYPE_FIELD  by 0
+unused                   lib/ct/order-type.ts#IN_STORE_PURCHASE  by 0
+unused                   lib/ct/order-type.ts#resetOrderTypeCache  by 0
+unused                   lib/ct/order-type.ts#orderTypeActive  by 0
+unused                   lib/ct/order-type.ts#orderTypeCustom  by 0
+internal only (lib/ct)   lib/ct/order-type.ts#withOrderType  by 2
+unused                   lib/ct/order-type.ts#planOrderTypeActions  by 0
+internal only (lib/ct)   lib/ct/order-type.ts#orderTypeCartActions  by 1
+used                     lib/ct/order-type.ts#ensureOrderType  by 1
+internal only (lib/ct)   lib/ct/orders.ts#ORDER_EXPAND  by 1
+unused                   lib/ct/orders.ts#ORDERED_STATE_KEY  by 0
+used                     lib/ct/orders.ts#getOrderById  by 1
+used                     lib/ct/orders.ts#getOrderByNumber  by 2
+used                     lib/ct/orders.ts#ensureOrderState  by 2
+unused                   lib/ct/orders.ts#getLinkedOrders  by 0
+used                     lib/ct/orders.ts#getOrderView  by 2
+unused                   lib/ct/orders.ts#getOrderStateIds  by 0
+unused                   lib/ct/orders.ts#buildOrderQuery  by 0
+used                     lib/ct/orders.ts#listOrders  by 2 (other: lib/ct)
+used                     lib/ct/orders.ts#countOrders  by 1
+used                     lib/ct/orders.ts#getCustomerOrderByNumber  by 2 (other: lib/ct)
+used                     lib/ct/orders.ts#getCustomerOrderById  by 3 (other: lib/ct)
+unused                   lib/ct/orders.ts#withBundleParts  by 0
+used                     lib/ct/orders.ts#addReturn  by 1
+used                     lib/ct/payment-methods.ts#listPaymentMethods  by 3
+used                     lib/ct/payment-methods.ts#removePaymentMethod  by 1
+used                     lib/ct/payment-methods.ts#setDefaultPaymentMethod  by 1
+internal only (lib/ct)   lib/ct/preset-bundle-cart.ts#buildPresetBundleActions  by 1
+internal only (lib/ct)   lib/ct/preset-bundle-cart.ts#buildRaiseBundleActions  by 1
+unused                   lib/ct/preset-bundles.ts#BUNDLE_REF_ATTRIBUTE  by 0
+internal only (lib/ct)   lib/ct/preset-bundles.ts#getKeyValueDocumentValue  by 1
+unused                   lib/ct/preset-bundles.ts#getBundleConfig  by 0
+unused                   lib/ct/preset-bundles.ts#bundleRefOf  by 0
+used                     lib/ct/preset-bundles.ts#getBundleView  by 5
+used                     lib/ct/product-detail.ts#getProductBySku  by 5
+used                     lib/ct/product-detail.ts#getRecurrencePolicies  by 6
+internal only (lib/ct)   lib/ct/product-detail.ts#getRecurrencePolicyByKey  by 1
+internal only (lib/ct)   lib/ct/product-selections.ts#getSelectionId  by 2
+used                     lib/ct/product-selections.ts#isInBrandSelection  by 2
+internal only (lib/ct)   lib/ct/product-selections.ts#getProductBrand  by 1
+used                     lib/ct/products.ts#getListingProjections  by 7 (other: lib/ct, lib/instore)
+unused                   lib/ct/project.ts#fetchMarkets  by 0
+internal only (lib/ct)   lib/ct/project.ts#getMarkets  by 1
+internal only (lib/ct)   lib/ct/project.ts#getProjectLanguages  by 1
+used                     lib/ct/promise.ts#getPromiseFigures  by 5
+used                     lib/ct/public-cache.ts#cachedPublic  by 12
+used                     lib/ct/recurring-orders.ts#listRecurringOrders  by 2
+used                     lib/ct/recurring-orders.ts#getRecurringOrder  by 1
+used                     lib/ct/recurring-orders.ts#listPendingSubscriptions  by 1
+used                     lib/ct/recurring-orders.ts#applyRecurringAction  by 1
+unused                   lib/ct/reorder.ts#planReorder  by 0
+unused                   lib/ct/reorder.ts#reasonFor  by 0
+used                     lib/ct/reorder.ts#addPlannedLines  by 1
+used                     lib/ct/reorder.ts#runReorder  by 1
+internal only (lib/ct)   lib/ct/retry.ts#updateWithRetry  by 10
+internal only (lib/ct)   lib/ct/review-client.ts#reviewWriteRoot  by 1
+unused                   lib/ct/reviews.ts#REVIEW_SORT  by 0
+used                     lib/ct/reviews.ts#listProductReviews  by 2
+used                     lib/ct/reviews.ts#listMyReviews  by 1
+used                     lib/ct/reviews.ts#findMyReview  by 1
+used                     lib/ct/reviews.ts#getReviewProducts  by 2
+used                     lib/ct/reviews.ts#productExists  by 1
+unused                   lib/ct/reviews.ts#findPurchase  by 0
+used                     lib/ct/reviews.ts#createReview  by 1
+used                     lib/ct/reviews.ts#updateReview  by 1
+used                     lib/ct/reviews.ts#deleteReview  by 1
+unused                   lib/ct/search.ts#withSelection  by 0
+unused                   lib/ct/search.ts#isLanguageSupported  by 0
+used                     lib/ct/search.ts#searchProducts  by 10 (other: lib/agent, lib/agent, lib/agent, lib/agent, lib/ct, lib/instore)
+used                     lib/ct/shipping.ts#getFreeShippingThreshold  by 4
+used                     lib/ct/shopping-lists.ts#MAX_LIST_LINES  by 2
+used                     lib/ct/shopping-lists.ts#findList  by 3
+unused                   lib/ct/shopping-lists.ts#ensureList  by 0
+used                     lib/ct/shopping-lists.ts#addProducts  by 1
+used                     lib/ct/shopping-lists.ts#removeProduct  by 1
+used                     lib/ct/shopping-lists.ts#cartProductIds  by 1
+used                     lib/ct/subscription-plan.ts#UUID  by 10 (other: lib/ct)
+used                     lib/ct/subscription-plan.ts#parseSubscriptionAction  by 1
+internal only (lib/ct)   lib/ct/subscription-plan.ts#planAction  by 1

@@ -15,7 +15,7 @@ Developers set `In progress` and `Ready for review`; only the lead sets `Done`. 
 | X5 | Profile and password | Dev 4 | Ready for review | Live check with a throwaway customer passed. Evidence in `plans/evidence/X5/README.md` |
 | X6 | Stores and availability | Dev 3 | Ready for review | Live parity identical with the switch off and on. Browser screenshots not taken. Evidence in `plans/evidence/X6/README.md` |
 | X7 | Reviews and subscription reads | Dev 4 | Ready for review | Live parity identical with the switches off and on. Browser screenshots not taken. Evidence in `plans/evidence/X7/README.md` |
-| X8 | Rollout and cleanup | Dev 1 + all | Not started | |
+| X8 | Rollout and cleanup | Dev 1 + all | Ready for review | Parity (one runner, all equal; free-text search is broader, Q-X-20), drills (CIL unreachable, tampered cookie), timing within the 1.3x budget (search p95 about 1.2x), removal candidates and signature test, docs, switch order. NOT run: branch deploy check, full browser journeys at 375 and 1440 px, Stripe checkout (need the owner's Netlify variables and a browser) |
 | X9 | Conditional | lead | Gated | No task may start before its gate is open |
 
 ## Environment

@@ -1,0 +1,16 @@
+{
+  "categories#getCategoryBySlug": "export async function getCategoryBySlug(locale: string, slug: string, brand?: BrandSlug): Promise<Category | null>",
+  "categories#getCategoryTree": "export function getCategoryTree(locale: string, brand?: BrandSlug): Promise<Category[]>",
+  "cart#addLine": "export async function addLine( session: Session, market: CartMarket, input: AddLineInput, ): Promise<",
+  "cart#changeQuantity": "export async function changeQuantity(session: Session, market: CartMarket, lineId: string, quantity: number): Promise<CartView>",
+  "cart#getCartForSession": "export async function getCartForSession(session: Session): Promise<CartSummary | null>",
+  "cart#getCartView": "export async function getCartView(session: Session, market: CartMarket): Promise<CartViewResult>",
+  "cart#removeLine": "export async function removeLine(session: Session, market: CartMarket, lineId: string): Promise<CartView>",
+  "cart#createCart": "export async function createCart(session: Session, market: CartMarket): Promise<",
+  "orders#getCustomerOrderById": "export async function getCustomerOrderById(customerId: string, id: string): Promise<Order | null>",
+  "orders#getCustomerOrderByNumber": "export async function getCustomerOrderByNumber(customerId: string, orderNumber: string): Promise<Order | null>",
+  "orders#listOrders": "export async function listOrders( customerId: string, { filter, limit, offset }: { filter: OrderFilter; limit: number; offset: number }, ): Promise<",
+  "inventory#getInventoryDetail": "export async function getInventoryDetail(skus: string[]): Promise<Record<string, InventoryDetail>>",
+  "products#getListingProjections": "export async function getListingProjections(ids: string[], ctx: ProjectionContext): Promise<ProductSummary[]>",
+  "search#searchProducts": "export async function searchProducts( ctx: SearchContext, scope: SearchScope, params: ListingParams, opts: { limit?: number; withFacets?: boolean } = {}, ): Promise<SearchOutcome>"
+}

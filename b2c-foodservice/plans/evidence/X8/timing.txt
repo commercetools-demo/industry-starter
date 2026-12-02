@@ -1,0 +1,12 @@
+/malva-coffee/en-US/c/ready-made-coffee
+  off p50 271ms p95 316ms [200]  on p50 266ms p95 305ms [200]  p95 ratio 0.96 ok
+/malva-coffee/en-US/c/ready-made-coffee?sort=price-asc
+  off p50 270ms p95 311ms [200]  on p50 265ms p95 367ms [200]  p95 ratio 1.18 ok
+/malva-coffee/en-US/p/espresso-roma/MCFCOFESPRESSOROMA250WB
+  off p50 93ms p95 165ms [200]  on p50 136ms p95 166ms [200]  p95 ratio 1.01 ok
+/api/search?q=espresso
+  off p50 299ms p95 366ms [200]  on p50 370ms p95 451ms [200]  p95 ratio 1.23 ok
+/api/channels?country=US
+  off p50 1ms p95 2ms [200]  on p50 1ms p95 2ms [200]  p95 ratio 1.09 ok
+burst 50 concurrent /api/search (on): {"200":50} slowest 682ms
+WITHIN BUDGET

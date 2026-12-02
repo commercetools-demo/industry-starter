@@ -369,6 +369,8 @@ The write-side gaps decide the project: per-line custom data (finding 4), cart c
 
 If both answers are no, the realistic shape is a hybrid: CIL for catalog search, shopping lists, orders, reorder, sign-in and profile, with the cart, checkout, recurring orders, reviews, saved cards and account deletion staying in the Next.js routes.
 
+The migration itself is planned and built in `plans/cil/` (status in `plans/cil/STATUS.md`); the hybrid shape above is what it implements, one `CIL_DOMAINS` entry per domain.
+
 ## Sources
 
 - Code: `storefront/app/api/**`, `storefront/lib/ct/*`, `storefront/lib/session.ts`, `storefront/AGENTS.md`.

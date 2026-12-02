@@ -1,0 +1,6 @@
+sign in 200 cookies: malva-session
+valid cookie    /api/shopping-lists 200 items=0
+tampered cookie /api/shopping-lists 200 items=0
+tampered cookie /api/auth/me 200 customer
+tampered cookie /api/recurring-orders 200 
+no cil cookie   /api/shopping-lists 200 items=0
