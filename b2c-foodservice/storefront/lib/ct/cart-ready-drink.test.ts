@@ -16,6 +16,9 @@ const ct = vi.hoisted(() => ({
   carts: new Map<string, Record<string, unknown>>(),
   updates: [] as { id: string; actions: Record<string, unknown>[] }[],
   n: 0,
+  // Stock of each modifier and flavor by product id (default: plenty); `stockAsks` records the channel asked for.
+  stock: {} as Record<string, number>,
+  stockAsks: [] as (string | undefined)[],
 }));
 
 type Obj = Record<string, unknown>;
@@ -83,7 +86,13 @@ vi.mock('@/lib/ct/product-detail', () => ({
   getRecurrencePolicies: async () => [],
   getRecurrencePolicyByKey: async () => null,
 }));
-vi.mock('@/lib/ct/drink-modifiers', () => ({ getDrinkChoiceIds: async () => ({ allowed: [OAT, ALMOND, INTENSO, ODACIO], flavorIds: [INTENSO, ODACIO] }) }));
+vi.mock('@/lib/ct/drink-modifiers', () => ({
+  getDrinkChoiceIds: async () => ({ allowed: [OAT, ALMOND, INTENSO, ODACIO], flavorIds: [INTENSO, ODACIO] }),
+  getChoiceStock: async (ids: string[], channelId?: string) => {
+    ct.stockAsks.push(channelId);
+    return Object.fromEntries(ids.map((id) => [id, ct.stock[id] ?? 100]));
+  },
+}));
 vi.mock('@/lib/ct/product-selections', () => ({ getProductBrand: async () => 'malva-coffee' }));
 vi.mock('@/lib/ct/preset-bundles', () => ({ getBundleView: async () => null }));
 vi.mock('@/lib/ct/inventory', () => ({
@@ -110,6 +119,8 @@ const linesOf = (s: Session) => (ct.carts.get(s.cartId as string) as { lineItems
 beforeEach(() => {
   ct.carts.clear();
   ct.updates.length = 0;
+  ct.stock = {};
+  ct.stockAsks.length = 0;
 });
 
 describe('ready-made coffee: adding a drink', () => {
@@ -148,6 +159,27 @@ describe('ready-made coffee: adding a drink', () => {
     expect(linesOf(bag)).toHaveLength(1);
     await expect(addLine(session(), MARKET, { sku: DRINK, quantity: 1, fulfilment: 'delivery', modifiers: [INTENSO, ODACIO] }))
       .rejects.toSatisfy((e: unknown) => e instanceof AppError && e.code === 'validation_failed');
+  });
+
+  it('refuses a drink whose chosen milk or flavor has too little stock for the quantity, before the cart is touched', async () => {
+    ct.stock = { [OAT]: 0 };
+    await expect(addLine(session(), MARKET, { sku: DRINK, quantity: 1, fulfilment: 'delivery', modifiers: [OAT, INTENSO] }))
+      .rejects.toMatchObject({ name: 'LineRejected', code: 'drink_option_unavailable', status: 409 });
+    ct.stock = { [INTENSO]: 2 };
+    await expect(addLine(session(), MARKET, { sku: DRINK, quantity: 3, fulfilment: 'delivery', modifiers: [INTENSO] }))
+      .rejects.toMatchObject({ code: 'drink_option_unavailable' });
+    expect(ct.updates).toHaveLength(0);
+    // Delivery (and every In-store drink) reads the entry without a channel.
+    expect(ct.stockAsks).toEqual([undefined, undefined]);
+    await addLine(session(), MARKET, { sku: DRINK, quantity: 2, fulfilment: 'delivery', modifiers: [INTENSO] });
+    expect(ct.updates).toHaveLength(1);
+  });
+
+  it('a drink without modifiers reads no option stock; a collect drink reads the store\'s', async () => {
+    await addLine(session(), MARKET, { sku: DRINK, quantity: 1, fulfilment: 'delivery' });
+    expect(ct.stockAsks).toEqual([]);
+    await addLine(session(), MARKET, { sku: DRINK, quantity: 1, fulfilment: 'collect', storeKey: STORE_SOHO.key, modifiers: [OAT] });
+    expect(ct.stockAsks).toEqual([STORE_SOHO.id]);
   });
 
   it('two flavors of the same drink are two lines', async () => {

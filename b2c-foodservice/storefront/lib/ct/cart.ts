@@ -21,7 +21,7 @@ import type { DomainErrorCode } from '@/lib/api-domain';
 import { AppError } from '@/lib/errors';
 import { detectPriceChanges, fulfilmentOf, mapCart, mapCartSummary } from '@/lib/mappers/cart';
 import { fulfilmentFieldOf, instoreLineCustom, lineModifierIds, modifiersKeyOf, normaliseModifierChoice } from '@/lib/mappers/drink-modifiers';
-import { getDrinkChoiceIds } from '@/lib/ct/drink-modifiers';
+import { getChoiceStock, getDrinkChoiceIds } from '@/lib/ct/drink-modifiers';
 import { ensureAnonymousId, type Session } from '@/lib/session';
 import { CART_MAX_LINE_QUANTITY, CART_SHIPPING_MODE, MIN_ORDER_VALUE } from '@/lib/shop-config';
 import type { VariantTranslator } from '@/lib/cart/summary';
@@ -228,6 +228,15 @@ async function resolveModifiers(projection: ProductProjection, chosen: string[] 
   return checked;
 }
 
+/**
+ * Every chosen modifier and pod flavor needs stock for the drink's quantity (one of each per drink), at the line's store for
+ * collect, otherwise the entry without a channel. The first short one refuses the line (409 drink_option_unavailable).
+ */
+async function checkChoiceStock(ids: string[], quantity: number, channelId: string | undefined): Promise<void> {
+  const stock = await getChoiceStock(ids, channelId);
+  if (ids.some((id) => (stock[id] ?? 0) < quantity)) throw new LineRejected('drink_option_unavailable', 409);
+}
+
 export async function addLine(
   session: Session,
   market: CartMarket,
@@ -241,6 +250,7 @@ export async function addLine(
   const brand = await getProductBrand(projection.id);
   const modifiers = await resolveModifiers(projection, input.modifiers);
   const targets = { ...(await resolveTargets(market, input, brand, projection)), ...(modifiers ? { modifiers } : {}) };
+  if (modifiers && modifiers.length > 0) await checkChoiceStock(modifiers, input.quantity, targets.channelId);
   const action = buildAddLineAction(input, targets);
   let next = session;
   let cart = session.cartId ? await getActiveCart(session.cartId) : null;

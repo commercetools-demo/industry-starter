@@ -7,7 +7,7 @@ import { getCategoryTree } from '@/lib/ct/categories';
 import { isInBrandSelection } from '@/lib/ct/product-selections';
 import { getInventoryDetail } from '@/lib/ct/inventory';
 import { isInstore } from '@/lib/app-mode';
-import { getFlavorOptions, getModifierOptions } from '@/lib/ct/drink-modifiers';
+import { getChoiceStock, getFlavorOptions, getModifierOptions } from '@/lib/ct/drink-modifiers';
 import { getBundleView } from '@/lib/ct/preset-bundles';
 import { getProductBySku, getRecurrencePolicies } from '@/lib/ct/product-detail';
 import { getFreeShippingThreshold } from '@/lib/ct/shipping';
@@ -79,6 +79,18 @@ async function load(sku: string, locale: string, brand: string): Promise<Product
       : Promise.resolve(null),
   ]);
 
+  // Ready-made coffee: a modifier or pod flavor with no stock (the entry without a channel) is not offered. A failed stock read
+  // keeps every option; the add is checked on the server either way (409 drink_option_unavailable).
+  const choiceIds = [...(modifiers ?? []), ...(flavors ?? [])].map((o) => o.id);
+  const choiceStock = choiceIds.length > 0
+    ? await getChoiceStock(choiceIds).catch((e: unknown): null => {
+      logFailure('pdp_choice_stock_failed')(e);
+      return null;
+    })
+    : null;
+  const inStock = <T extends { id: string }>(options: T[] | null): T[] | null =>
+    options && choiceStock ? options.filter((o) => (choiceStock[o.id] ?? 0) > 0) : options;
+
   const product = mapProductDetail(projection, {
     ...ctx,
     labels,
@@ -101,8 +113,8 @@ async function load(sku: string, locale: string, brand: string): Promise<Product
     country: market.country,
     currency: market.currency,
     ...(isBundle ? { bundle } : {}),
-    ...(isReadyDrink ? { modifiers } : {}),
-    ...(isReadyDrink && isInstore() ? { flavors } : {}),
+    ...(isReadyDrink ? { modifiers: inStock(modifiers) } : {}),
+    ...(isReadyDrink && isInstore() ? { flavors: inStock(flavors) } : {}),
   };
 }
 

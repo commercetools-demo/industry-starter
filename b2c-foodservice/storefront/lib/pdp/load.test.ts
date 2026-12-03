@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
-  product: vi.fn(), inventory: vi.fn(), policies: vi.fn(), cacheCalls: 0, inBrand: vi.fn(), bundle: vi.fn(), modifiers: vi.fn(),
+  product: vi.fn(), inventory: vi.fn(), policies: vi.fn(), cacheCalls: 0, inBrand: vi.fn(), bundle: vi.fn(), modifiers: vi.fn(), choiceStock: vi.fn(),
 }));
 // A memoising stand-in for React's request-scoped cache(): one result per argument list.
 vi.mock('react', () => ({
@@ -18,7 +18,7 @@ vi.mock('react', () => ({
 vi.mock('@/lib/ct/product-detail', () => ({ getProductBySku: h.product, getRecurrencePolicies: h.policies }));
 vi.mock('@/lib/ct/inventory', () => ({ getInventoryDetail: h.inventory }));
 vi.mock('@/lib/ct/preset-bundles', () => ({ getBundleView: h.bundle }));
-vi.mock('@/lib/ct/drink-modifiers', () => ({ getModifierOptions: h.modifiers }));
+vi.mock('@/lib/ct/drink-modifiers', () => ({ getModifierOptions: h.modifiers, getChoiceStock: h.choiceStock }));
 vi.mock('@/lib/ct/product-selections', () => ({ isInBrandSelection: h.inBrand }));
 vi.mock('@/lib/ct/attribute-labels', () => ({ getAttributeLabels: async () => ({}) }));
 vi.mock('@/lib/ct/categories', () => ({ getCategoryTree: async () => [] }));
@@ -34,7 +34,8 @@ const projection = (subscribable = true, type = 'mcf-pods') => ({
 });
 
 beforeEach(() => {
-  for (const f of [h.product, h.inventory, h.policies, h.inBrand]) f.mockReset();
+  for (const f of [h.product, h.inventory, h.policies, h.inBrand, h.choiceStock]) f.mockReset();
+  h.choiceStock.mockImplementation(async (ids: string[]) => Object.fromEntries(ids.map((id) => [id, 5])));
   h.inBrand.mockResolvedValue(true);
   h.inventory.mockResolvedValue({ A: { online: 3, stores: {} } });
   h.policies.mockResolvedValue([{ id: 'r1', key: 'k', name: 'Every month', schedule: { unit: 'Months', value: 1 } }]);
@@ -141,5 +142,18 @@ describe('loadProductPage for a preset bundle (V-08)', () => {
     const failed = await loadProductPage('RD-2', 'en-US');
     expect(failed?.modifiers).toBeNull();
     expect(console.error).toHaveBeenCalledWith(JSON.stringify({ event: 'pdp_modifiers_failed', status: 403 }));
+  });
+
+  it('a modifier out of stock is not offered; a failed stock read keeps every modifier and logs', async () => {
+    const oat = { id: '572a1c72-24e1-4a96-a693-d022be0cd867', name: 'Oat milk' };
+    const almond = { id: 'f8716393-8508-46cb-865a-7dac4731e22a', name: 'Almond milk' };
+    h.product.mockResolvedValue(projection(false, 'mcf-ready-drink'));
+    h.modifiers.mockResolvedValue([oat, almond]);
+    h.choiceStock.mockResolvedValueOnce({ [oat.id]: 0, [almond.id]: 4 });
+    expect((await loadProductPage('RD-3', 'en-US'))?.modifiers).toEqual([almond]);
+    expect(h.choiceStock).toHaveBeenCalledWith([oat.id, almond.id]);
+    h.choiceStock.mockRejectedValueOnce(Object.assign(new Error('boom'), { statusCode: 503 }));
+    expect((await loadProductPage('RD-4', 'en-US'))?.modifiers).toEqual([oat, almond]);
+    expect(console.error).toHaveBeenCalledWith(JSON.stringify({ event: 'pdp_choice_stock_failed', status: 503 }));
   });
 });
