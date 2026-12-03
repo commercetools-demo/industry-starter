@@ -55,7 +55,7 @@ function Body() {
   const { data, variant, preview, quantity, setQuantity, minQty, maxQty, missing, modifiers } = usePdp();
   const { add, isAdding, error } = useAddToCart();
   const { product } = data;
-  // Ready-made coffee: one pod flavor is needed before the drink can be added (when the configuration offers any).
+  // Ready-made coffee: at most one pod flavor, optional; tapping the chosen one again clears it.
   const flavors = data.flavors ?? [];
   const [flavorChoice, setFlavorChoice] = useState<string | null>(null);
   const flavor = flavors.find((f) => f.id === flavorChoice)?.id ?? null;
@@ -64,9 +64,9 @@ function Body() {
   const crumb = product.breadcrumb[product.breadcrumb.length - 1];
   const image = preview.images[0] ?? product.variants.find((v) => v.images[0])?.images[0];
 
-  const missingFlavor = flavors.length > 0 && !flavor;
   const choice = missing && tp.has(`selector.choice.${missing.attr}`) ? tp(`selector.choice.${missing.attr}`) : (missing?.attr ?? '');
-  const missingChoice = missing ? choice : missingFlavor ? t('flavor.choice') : undefined;
+  // The flavor is optional: a drink can be added without one (also when every flavor is out of stock and none is offered).
+  const missingChoice = missing ? choice : undefined;
   const state = addButtonState({
     ...(missingChoice !== undefined ? { missingChoice } : {}),
     variant,
@@ -130,7 +130,7 @@ function Body() {
         <OptionGroup key={s.attr} selector={s} large />
       ))}
 
-      <FlavorPicker flavors={flavors} value={flavor} onChange={setFlavorChoice} />
+      <FlavorPicker flavors={flavors} value={flavor} onChange={(id) => setFlavorChoice((cur) => (cur === id ? null : id))} />
 
       <ModifierPicker large />
 

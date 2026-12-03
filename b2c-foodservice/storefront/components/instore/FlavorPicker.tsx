@@ -9,7 +9,8 @@ import type { FlavorOption } from '@/lib/types';
 const SCALE = 11;
 
 /**
- * The coffee pod flavor of a ready-made coffee (In-store companion): one flavor out of the drink configuration's flavor category,
+ * The coffee pod flavor of a ready-made coffee (In-store companion): at most one flavor (optional; tapping the chosen card again
+ * clears it, the page does that) out of the drink configuration's flavor category,
  * as swipeable cards (name, roast intensity as dots). The chosen flavor's description appears under the cards, so the shopper reads
  * what "Intenso" or "Melozio" means before adding it. Render only: the product page holds the choice.
  */
