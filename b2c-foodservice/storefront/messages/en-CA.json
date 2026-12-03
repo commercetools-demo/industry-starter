@@ -1800,8 +1800,7 @@
       "flavor": {
         "title": "Coffee pod flavor",
         "titleWithValue": "Coffee pod flavor - {value}",
-        "hint": "Choose one",
-        "choice": "coffee pod flavor",
+        "hint": "Optional, choose one",
         "swipe": "Swipe →",
         "intensity": "Intensity {n}/{max}"
       }

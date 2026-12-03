@@ -174,13 +174,12 @@ describe('In-store product page: coffee pod flavor', () => {
     return { data, sel: parseSelection({}, data.product.selectors, data.product.variants[0]) };
   };
 
-  it('needs a flavor before the drink can be added, and shows its description when it is picked', async () => {
+  it('the flavor is optional, and its description shows when it is picked', async () => {
     stubFetch({ ...base, ...lines });
     const { data, sel } = page();
     renderShell(<InstoreProduct data={data} initialSelection={sel} />);
     const user = userEvent.setup();
-    expect(screen.getByTestId('add-to-bag')).toBeDisabled();
-    expect(screen.getByTestId('add-to-bag')).toHaveTextContent('Select a coffee pod flavor');
+    expect(screen.getByTestId('add-to-bag')).toBeEnabled();
     expect(screen.getByTestId('flavor-description')).toHaveTextContent('');
     await user.click(screen.getByRole('radio', { name: 'Intenso' }));
     expect(screen.getByRole('radio', { name: 'Intenso' })).toHaveAttribute('aria-checked', 'true');
@@ -189,6 +188,20 @@ describe('In-store product page: coffee pod flavor', () => {
     expect(screen.getByRole('radio', { name: 'Intenso' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByTestId('flavor-description')).toHaveTextContent('Melozio is smooth & balanced');
     expect(screen.getByTestId('add-to-bag')).toBeEnabled();
+  });
+
+  it('tapping the chosen flavor again clears it, and the drink is added without a flavor', async () => {
+    const t = stubFetch({ ...base, ...lines });
+    const { data, sel } = page();
+    renderShell(<InstoreProduct data={data} initialSelection={sel} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('radio', { name: 'Intenso' }));
+    await user.click(screen.getByRole('radio', { name: 'Intenso' }));
+    expect(screen.getByRole('radio', { name: 'Intenso' })).toHaveAttribute('aria-checked', 'false');
+    await user.click(screen.getByTestId('add-to-bag'));
+    await waitFor(() => expect(t.calls.some((c) => c.url === '/api/cart/lines')).toBe(true));
+    const body = JSON.parse(String(t.calls.find((c) => c.url === '/api/cart/lines')?.init?.body)) as { modifiers?: string[] };
+    expect(body.modifiers).toBeUndefined();
   });
 
   it('sends the flavor with the chosen modifiers', async () => {
