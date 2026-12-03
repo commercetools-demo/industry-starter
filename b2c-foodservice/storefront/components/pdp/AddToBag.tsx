@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
+import DrinkOptionGone, { DRINK_OPTION_GONE } from '@/components/pdp/DrinkOptionGone';
 import { usePdp } from '@/components/pdp/pdp-state';
 import Button from '@/components/ui/Button';
 import Stepper from '@/components/ui/Stepper';
@@ -103,8 +104,9 @@ export default function AddToBag() {
       <p role="status" aria-live="polite" className="sr-only">
         {label}
       </p>
+      <DrinkOptionGone error={error} />
       {limited ? <p className="m-0 text-[12.5px] text-ink-3">{t('qty.limit', { n: maxQty })}</p> : null}
-      {error ? (
+      {error && error !== DRINK_OPTION_GONE ? (
         <p role="alert" className="m-0 text-[13px] font-medium text-danger-text">
           {t(`error.${addErrorKey(error)}`)}
         </p>

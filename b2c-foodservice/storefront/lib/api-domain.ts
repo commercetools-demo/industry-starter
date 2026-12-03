@@ -58,7 +58,9 @@ export type DomainErrorCode =
   | 'bundle_requires_preset'
   | 'bundle_preset_unavailable'
   | 'bundle_line_locked'
-  | 'bundle_not_subscribable';
+  | 'bundle_not_subscribable'
+  // Ready-made coffee: a chosen modifier or pod flavor ran out.
+  | 'drink_option_unavailable';
 
 const DOMAIN_MESSAGES: Record<DomainErrorCode, string> = {
   invalid_credentials: 'Email or password is incorrect',
@@ -109,6 +111,7 @@ const DOMAIN_MESSAGES: Record<DomainErrorCode, string> = {
   bundle_preset_unavailable: 'That bundle is not available right now',
   bundle_line_locked: 'Change the whole bundle, not one of its items',
   bundle_not_subscribable: 'A bundle cannot be subscribed to',
+  drink_option_unavailable: 'The selected flavor option or milk is not available anymore',
 };
 
 /** Same envelope as D: `{ error: { code, message, ...extra } }`. Extras are plain data (rule ids, retryAfterSeconds). */

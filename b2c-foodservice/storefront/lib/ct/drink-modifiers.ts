@@ -1,6 +1,7 @@
 import 'server-only';
 import type { ProductProjection } from '@commercetools/platform-sdk';
 import { apiRoot } from '@/lib/ct/client';
+import { getInventoryDetail } from '@/lib/ct/inventory';
 import { getKeyValueDocumentValue } from '@/lib/ct/preset-bundles';
 import { modifierConfigIdOf, parseFlavorCategoryId, parseModifierConfig } from '@/lib/mappers/drink-modifiers';
 import type { FlavorOption, ModifierOption } from '@/lib/types';
@@ -72,4 +73,24 @@ export async function getDrinkChoiceIds(projection: Pick<ProductProjection, 'mas
   const [modifierIds, flavors] = await Promise.all([getAllowedModifierIds(projection), getFlavorOptions(projection, 'en-US')]);
   const flavorIds = flavors.map((f) => f.id);
   return { allowed: [...modifierIds, ...flavorIds.filter((id) => !modifierIds.includes(id))], flavorIds };
+}
+
+/**
+ * Stock of a drink's options (modifiers and pod flavors) by product id: the master variant's inventory, at the store channel when
+ * `channelId` is given (a collect line), otherwise the entry without a channel (delivery, and every In-store drink). An option
+ * without a SKU or an inventory entry has 0. One projection read and one inventory read; never cached (a binding check).
+ */
+export async function getChoiceStock(ids: readonly string[], channelId?: string): Promise<Record<string, number>> {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return {};
+  const { body } = await apiRoot
+    .productProjections()
+    .get({ queryArgs: { staged: false, where: `id in (${unique.map((id) => `"${id}"`).join(', ')})`, limit: Math.min(unique.length, 100) } })
+    .execute();
+  const skuOf = new Map(body.results.flatMap((p) => (p.masterVariant.sku ? [[p.id, p.masterVariant.sku] as const] : [])));
+  const inventory = await getInventoryDetail([...skuOf.values()]);
+  return Object.fromEntries(unique.map((id) => {
+    const entry = inventory[skuOf.get(id) ?? ''];
+    return [id, (channelId ? entry?.stores[channelId] : entry?.online) ?? 0] as const;
+  }));
 }

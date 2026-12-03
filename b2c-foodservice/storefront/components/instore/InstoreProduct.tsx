@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { SWRConfig, unstable_serialize } from 'swr';
 import BigStepper from '@/components/instore/BigStepper';
 import FlavorPicker from '@/components/instore/FlavorPicker';
+import DrinkOptionGone, { DRINK_OPTION_GONE } from '@/components/pdp/DrinkOptionGone';
 import InstoreBottomBar from '@/components/instore/InstoreBottomBar';
 import StockLine from '@/components/instore/StockLine';
 import ModifierPicker from '@/components/pdp/ModifierPicker';
@@ -133,7 +134,8 @@ function Body() {
 
       <ModifierPicker large />
 
-      {error ? (
+      <DrinkOptionGone error={error} />
+      {error && error !== DRINK_OPTION_GONE ? (
         <p role="alert" className="m-0 text-[14.5px] font-medium text-danger-text">
           {tp('error.generic')}
         </p>

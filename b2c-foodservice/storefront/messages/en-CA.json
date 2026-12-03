@@ -1126,6 +1126,11 @@
       "title": "Customize",
       "titleWithValue": "Customize - {value}",
       "hint": "Choose any"
+    },
+    "optionGone": {
+      "title": "No longer available",
+      "body": "The selected flavour option or milk is not available anymore.",
+      "confirm": "OK"
     }
   },
   "reviews": {

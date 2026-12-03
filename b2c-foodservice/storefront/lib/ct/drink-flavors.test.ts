@@ -20,8 +20,15 @@ vi.mock('@/lib/ct/client', () => ({
   },
 }));
 vi.mock('@/lib/ct/preset-bundles', () => ({ getKeyValueDocumentValue: async () => ct.config }));
+const inv = vi.hoisted(() => ({ asked: [] as string[][] }));
+vi.mock('@/lib/ct/inventory', () => ({
+  getInventoryDetail: async (skus: string[]) => {
+    inv.asked.push(skus);
+    return { OAT1: { online: 4, stores: { 'ch-soho': 1 } }, INT1: { online: 0, stores: {} } };
+  },
+}));
 
-import { getDrinkChoiceIds, getFlavorOptions } from '@/lib/ct/drink-modifiers';
+import { getChoiceStock, getDrinkChoiceIds, getFlavorOptions } from '@/lib/ct/drink-modifiers';
 
 const drink = { masterVariant: { attributes: [{ name: 'modifiers', value: { typeId: 'key-value-document', id: CONFIG_ID } }] } } as never;
 const pod = (id: string, name: string, description: string | undefined, intensity?: number) => ({
@@ -59,5 +66,25 @@ describe('ready-made coffee: pod flavors', () => {
     const { allowed, flavorIds } = await getDrinkChoiceIds(drink);
     expect(allowed).toEqual([OAT, 'intenso', 'odacio', 'melozio', 'chiaro']);
     expect(flavorIds).toEqual(['intenso', 'odacio', 'melozio', 'chiaro']);
+  });
+});
+
+describe('ready-made coffee: option stock', () => {
+  it('reads each option\'s master SKU: the entry without a channel, or the store\'s; no SKU or no entry is 0', async () => {
+    ct.results = [
+      { id: OAT, masterVariant: { sku: 'OAT1' } },
+      { id: 'intenso', masterVariant: { sku: 'INT1' } },
+      { id: 'nosku', masterVariant: {} },
+      { id: 'noentry', masterVariant: { sku: 'NONE1' } },
+    ];
+    expect(await getChoiceStock([OAT, 'intenso', 'nosku', 'noentry', OAT])).toEqual({ [OAT]: 4, intenso: 0, nosku: 0, noentry: 0 });
+    expect(ct.queries[0]).toMatchObject({ staged: false, where: `id in ("${OAT}", "intenso", "nosku", "noentry")` });
+    expect(inv.asked[0]).toEqual(['OAT1', 'INT1', 'NONE1']);
+    expect(await getChoiceStock([OAT, 'intenso'], 'ch-soho')).toEqual({ [OAT]: 1, intenso: 0 });
+  });
+
+  it('no ids reads nothing', async () => {
+    expect(await getChoiceStock([])).toEqual({});
+    expect(ct.queries).toHaveLength(0);
   });
 });
