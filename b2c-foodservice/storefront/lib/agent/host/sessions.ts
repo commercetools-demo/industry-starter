@@ -23,6 +23,32 @@ export async function startSession(store: SessionStore, principal: Principal, no
 }
 
 /**
+ * Sign-in keeps the conversation: the session the shopper started anonymously moves to their customer id, so the next turn (which
+ * resolves against the customer) finds it with its transcript. Only a session that is still anonymous AND bound to `anonymousId` (the
+ * id the signed cookie carried until this sign-in) moves; any other is left alone and the turn ends it as before. Market and timezone
+ * stay. One retry on a lost race. True when the session now belongs to the customer.
+ */
+export async function adoptSessionForCustomer(store: SessionStore, id: string | undefined, anonymousId: string | undefined, customerId: string): Promise<boolean> {
+  if (!isAgentSessionId(id) || !anonymousId) return false;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const loaded = await store.get(id);
+    if (!loaded) return false;
+    const p = loaded.session.principal;
+    if (p.customerId === customerId) return true;
+    if (p.customerId || p.anonymousId !== anonymousId) return false;
+    const { anonymousId: _anonymous, ...rest } = p;
+    void _anonymous;
+    try {
+      await store.save({ ...loaded.session, principal: { ...rest, userId: customerId, customerId } }, loaded.version);
+      return true;
+    } catch (e) {
+      if (!(e instanceof VersionConflict)) throw e;
+    }
+  }
+  return false;
+}
+
+/**
  * The stored session for `id`, only when it belongs to `principal` (same user and market). A session for somebody else, or for another
  * market, is ended and reads as absent: the caller starts a fresh one. The principal comes from the signed cookie, never a body.
  */

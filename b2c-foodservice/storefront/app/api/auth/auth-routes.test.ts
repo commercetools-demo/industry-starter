@@ -15,6 +15,8 @@ vi.mock('@/lib/ct/auth', () => ({ signIn: ct.signIn, getCustomerById: ct.getCust
 import { GET as me } from '@/app/api/auth/me/route';
 import { POST as login } from '@/app/api/auth/login/route';
 import { POST as logout } from '@/app/api/auth/logout/route';
+import { resolveSession, startSession } from '@/lib/agent/host/sessions';
+import { getSessionStore } from '@/lib/agent/store';
 import { resetRateLimits } from '@/lib/rate-limit';
 import { SESSION_COOKIE, createSessionToken, verifySessionToken, type Session } from '@/lib/session';
 
@@ -56,6 +58,20 @@ describe('POST /api/auth/login', () => {
     expect(body.cart).toEqual({ id: 'cart-9', lineCount: 1, quantity: 2 });
     expect(await written(res)).toMatchObject({ customerId: 'cust-1', customerFirstName: 'Qa', cartId: 'cart-9' });
     expect(ct.signIn.mock.calls[0][0]).toBe('qa@example.com');
+  });
+
+  it('the assistant conversation started before sign-in carries on: the cookie keeps it and the customer resolves it', async () => {
+    const store = getSessionStore();
+    const chat = await startSession(store, { userId: 'anon-7', anonymousId: 'anon-7', country: 'US', locale: 'en-US' });
+    await seed({ anonymousId: 'anon-7', agentSessionId: chat.id, country: 'US', locale: 'en-US' });
+    ct.signIn.mockResolvedValue({ customer, cart: undefined });
+    const res = await post(login, { email: 'qa@example.com', password: 'pw-long-enough1' });
+    expect(res.status).toBe(200);
+    const after = await written(res);
+    expect(after).toMatchObject({ customerId: 'cust-1', agentSessionId: chat.id });
+    expect(after).not.toHaveProperty('anonymousId');
+    const loaded = await resolveSession(store, chat.id, { userId: 'cust-1', country: 'US', locale: 'en-US' });
+    expect(loaded?.session.principal).toMatchObject({ userId: 'cust-1', customerId: 'cust-1' });
   });
 
   it('missing fields are an invalid request', async () => {
