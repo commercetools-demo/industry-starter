@@ -10,8 +10,9 @@ import type { ModelClient } from './runtime/orchestrator';
  *
  * `maxRetries: 0`: a retried call can spend the host's whole 60 s ceiling; the per-call timeout is an AbortSignal the loop passes in.
  */
-export function createAnthropicClient(apiKey: string): ModelClient {
-  const client = new Anthropic({ apiKey, maxRetries: 0 });
+export function createAnthropicClient(apiKey: string, workspaceId?: string): ModelClient {
+  // A key that is not scoped to a workspace must name one on every request (`anthropic-workspace-id`); a scoped key needs nothing.
+  const client = new Anthropic({ apiKey, maxRetries: 0, ...(workspaceId ? { defaultHeaders: { 'anthropic-workspace-id': workspaceId } } : {}) });
   return {
     async stream(request, { signal }) {
       // The loop sends request fields (adaptive thinking, eager input streaming) that are gated by model family in config.
