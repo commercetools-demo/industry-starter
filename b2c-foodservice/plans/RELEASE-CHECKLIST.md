@@ -81,7 +81,7 @@ Run order: 1) section A (offline, from a clean clone), 2) section B (live projec
 
 ## G. Shopping assistant (workstream T)
 
-- [ ] `ASSISTANT_ENABLED` is `true` only where the assistant is meant to be live; `ANTHROPIC_API_KEY` is set as a secret in Netlify, plus `ANTHROPIC_WORKSPACE_ID` when the key is not scoped to a workspace (the Shopper MCP was removed by T2, D-055: no MCP variables) (names only in the repository).
+- [ ] `ASSISTANT_ENABLED` is `true` only where the assistant is meant to be live; `ANTHROPIC_API_KEY` is set as a secret in Netlify (the Shopper MCP was removed by T2, D-055: no MCP variables) (names only in the repository).
 - [ ] Anthropic spend cap set on the key's workspace (OA-T-a); the per-session turn limit is per instance, add a host rate-limit rule (Q-Q-7).
 - [ ] A signed-in and a guest shopper both checked in the assistant (T2 U-13 proof table).
 - [ ] `ASSISTANT_SHOWCASE` is not `true` (`npm run predeploy` checks it).

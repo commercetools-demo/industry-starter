@@ -19,7 +19,7 @@ let modelClient: ModelClient | undefined;
 function getModelClient(): ModelClient {
   const key = process.env.ANTHROPIC_API_KEY?.trim();
   if (!key) throw new Error('ANTHROPIC_API_KEY is not set');
-  modelClient ??= createAnthropicClient(key, process.env.ANTHROPIC_WORKSPACE_ID?.trim() || undefined);
+  modelClient ??= createAnthropicClient(key);
   return modelClient;
 }
 
