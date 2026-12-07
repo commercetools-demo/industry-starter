@@ -56,7 +56,7 @@ import { InstoreOrderRejected, placeInstoreOrder } from './instore-order';
 
 const session = { cartId: 'cart-1' } as never;
 const badgeForm = { who: { mode: 'badge' as const }, notify: { mode: 'email' as const, email: 'sam@x.co' } };
-const nameForm = { who: { mode: 'name' as const, name: 'Sam Rivera' }, notify: { mode: 'phone' as const, phone: '+1 555 123 4567' } };
+const nameForm = { who: { mode: 'name' as const, name: 'Sam Rivera' }, notify: { mode: 'email' as const, email: 'sam@company.com' } };
 const cartWith = (fields: Record<string, unknown>) => ({
   id: 'cart-1', version: 1, cartState: 'Active', country: 'US', lineItems: [{ id: 'l1' }], custom: { ...OURS, fields: { ...OURS.fields, ...fields } },
 });

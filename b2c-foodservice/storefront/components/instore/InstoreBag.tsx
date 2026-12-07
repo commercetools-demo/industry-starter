@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import BigStepper from '@/components/instore/BigStepper';
 import InstoreBottomBar from '@/components/instore/InstoreBottomBar';
-import { useScanner } from '@/components/instore/scan/scanner-context';
 import LineImage from '@/components/cart/LineImage';
 import LineNotice from '@/components/cart/LineNotice';
 import Button, { buttonClasses } from '@/components/ui/Button';
@@ -27,7 +26,6 @@ export default function InstoreBag({ initialCart }: { initialCart?: Cart | null 
   const t = useTranslations('instore.bag');
   const tc = useTranslations('cart');
   const locale = useLocale();
-  const { open } = useScanner();
   const { cart, isLoading, error, mutate } = useCart(initialCart === undefined ? {} : { initialCart });
   const mutations = useCartMutations();
   const [message, setMessage] = useState<string | null>(null);
@@ -85,11 +83,7 @@ export default function InstoreBag({ initialCart }: { initialCart?: Cart | null 
         </span>
         <h1 className="m-0 font-display text-[32px] font-bold tracking-[-0.02em]">{t('empty.title')}</h1>
         <p className="m-0 max-w-[32ch] text-[16px] text-ink-2">{t('empty.body')}</p>
-        <Button size="lg" variant="accent" className="min-h-14 w-full max-w-[320px]" onClick={open}>
-          <Icon name="camera" size={22} />
-          {t('empty.scan')}
-        </Button>
-        <Link href="/" className={cn(buttonClasses({ variant: 'ghost', size: 'lg' }), 'min-h-14 w-full max-w-[320px]')}>
+        <Link href="/" className={cn(buttonClasses({ variant: 'accent', size: 'lg' }), 'min-h-14 w-full max-w-[320px]')}>
           {t('empty.browse')}
         </Link>
       </div>

@@ -17,7 +17,7 @@ import type { OrderView } from '@/lib/types';
  * payment and no pay cookie: the session's bag becomes an order directly. Who it is for and how to tell them go on the bag first,
  * as its email and shipping address (the order copies both), so no custom field or type is needed:
  *  - name: first and last name; badge scan: no name (the scan is a placeholder until a badge reader exists);
- *  - email: the cart's `customerEmail` and the address email; phone: the address phone.
+ *  - the business email: the cart's `customerEmail` and the address email (there is no phone option).
  * The order number is the bag's deterministic one, so a retry never makes a second order: a repeat finds the first.
  *
  * Badge (D-063): the photo is uploaded first (`POST /api/instore/badge`), which writes its URL into the bag's `badgeImageUrl`. A badge
@@ -62,12 +62,10 @@ export async function placeInstoreOrder(session: Session, country: string, form:
             ...(names.firstName ? { firstName: names.firstName } : {}),
             ...(names.lastName ? { lastName: names.lastName } : {}),
             additionalAddressInfo: form.who.mode === 'badge' ? 'In-store order, badge scan' : 'In-store order',
-            ...(form.notify.mode === 'email' ? { email: form.notify.email } : { phone: form.notify.phone }),
+            email: form.notify.email,
           },
         },
-        form.notify.mode === 'email'
-          ? { action: 'setCustomerEmail', email: form.notify.email }
-          : { action: 'setCustomerEmail' },
+        { action: 'setCustomerEmail', email: form.notify.email },
         ...(await orderTypeCartActions(current)),
         // A name order carries no badge photo: clear one taken before the shopper switched to "Enter my name".
         ...(form.who.mode === 'name' && badge ? [{ action: 'setCustomField' as const, name: BADGE_IMAGE_FIELD }] : []),

@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl';
 import ProductRow from '@/components/instore/ProductRow';
-import { ScanHeroButton } from '@/components/instore/ScanButtons';
 import Icon from '@/components/ui/Icon';
 import { Link } from '@/i18n/routing';
 import { categoryIcon } from '@/lib/instore/category-icons';
@@ -40,7 +39,7 @@ export function CategoryTile({ name, slug, rootKey }: { name: string; slug: stri
 }
 
 /**
- * The In-store home (workstream R): one question, a big scan button and the coffee drinks themselves, as product rows. The
+ * The In-store home (workstream R): one question and the coffee drinks themselves, as product rows. The
  * categories the In-store visibility lets through (the barista menu) are not tiles to walk into: their products are listed here.
  * Everything else the website's home carries (hero, bestsellers, editorial, subscribe) is left out on purpose.
  */
@@ -49,7 +48,6 @@ export default function InstoreHome({ rows }: { rows: InstoreRow[] }) {
   return (
     <div className="flex flex-col gap-6 px-4 pb-6 pt-5">
       <h1 className="m-0 font-display text-[40px] font-bold leading-[1.05] tracking-[-0.02em] text-ink">{t('title')}</h1>
-      <ScanHeroButton />
       <section aria-labelledby="instore-drinks" className="flex flex-col gap-3">
         <h2 id="instore-drinks" className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-ink-2">
           {t('drinks')}
