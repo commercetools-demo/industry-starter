@@ -15,22 +15,22 @@ Design source: `app/colors_and_type.css` and `app/styles.css` in the VELA export
 
 The system SHALL style every surface from the semantic tokens below and SHALL NOT use raw colour, font or radius values in components.
 
-| Token | VELA value | Role |
+| Token | Value | Role |
 | --- | --- | --- |
 | `--ink` | `#191741` | Primary text, primary button, footer and banner background |
-| `--ink-2` | `#4F4F99` | Secondary text |
-| `--ink-3` | `#7C7975` | Meta and muted text |
-| `--canvas` | `#FBF9F5` | Page background |
-| `--canvas-2` | `#F4F0E8` | Alternate section and image placeholder background |
+| `--ink-2` | `#3E4065` | Secondary text |
+| `--ink-3` | `#6A6C8A` | Meta and muted text |
+| `--canvas` | `#FAF7F2` | Page background |
+| `--canvas-2` | `#F7F2EA` | Alternate section and image placeholder background |
 | `--surface` | `#FFFFFF` | Cards, inputs |
-| `--line`, `--line-2` | `#E7E2D9`, `#DEDAD4` | Hairlines and control borders |
-| `--accent`, `--accent-press` | `#6359FF`, `#4242B2` | Links, focus, selected state, accent button |
+| `--line`, `--line-2` | `#DFDAD3`, `#B7B4AE` | Hairlines and control borders |
+| `--accent`, `--accent-press` | `#6359FF`, `#4E4ED8` | Links, focus, selected state, accent button |
 | `--teal` | `#0BBFBF` | Availability and success |
-| `--ct-amber-500` | `#FFB000` | Low stock |
-| `--ct-danger` | `#E5484D` | Errors |
+| `--ct-amber-500` | `#FFC806` | Low stock |
+| `--ct-danger` | `#E24444` | Errors |
 | `--maxw` | `1320px` | Content width, 32px side padding (20px under 820px) |
 
-Values are VELA's until the brand re-skin decision (`design.md` D2) lands; only values change, never token names.
+Values are the commercetools website palette (commercetools.com swatches, owner 2026-12-07; they replace VELA's); only values change, never token names.
 
 #### Scenario: Re-skin by token
 - **GIVEN** the owner approves a Malva palette

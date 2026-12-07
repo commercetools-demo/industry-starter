@@ -1,30 +1,31 @@
 /* Single token layer (design-tokens-and-components). Names are final; values may change in a re-skin.
-   Hex values live in this file only. */
+   Hex values live in this file only. Colours: the commercetools website palette (commercetools.com "rebrand" swatches: primary
+   navy, violet, teal, yellow and the warm "earth" neutrals), owner 2026-12-07. */
 :root {
   /* semantic */
   --ink: #191741;
-  --ink-2: #4F4F99;
-  --ink-3: #6E6B67;
-  --canvas: #FBF9F5;
-  --canvas-2: #F4F0E8;
+  --ink-2: #3E4065;
+  --ink-3: #6A6C8A;
+  --canvas: #FAF7F2;
+  --canvas-2: #F7F2EA;
   --surface: #FFFFFF;
-  --line: #E7E2D9;
-  --line-2: #DEDAD4;
+  --line: #DFDAD3;
+  --line-2: #B7B4AE;
   --accent: #6359FF;
-  --accent-press: #4242B2;
+  --accent-press: #4E4ED8;
   --teal: #0BBFBF;
-  --ct-amber-500: #FFB000;
-  --ct-danger: #E5484D;
+  --ct-amber-500: #FFC806;
+  --ct-danger: #E24444;
   --maxw: 1320px;
 
   /* accessibility additions (new names, nothing renamed) */
-  --teal-strong: #0A948F;
-  --teal-text: #08746F;
+  --teal-strong: #068D8D;
+  --teal-text: #025E5E;
   --danger-text: #C62F35;
-  --stone: #C6C2BC;
-  --footer-heading: #8F8FFF;
-  --footer-link: #C2C2FF;
-  --footer-meta: #8F8FFF;
+  --stone: #B7B4AE;
+  --footer-heading: #99A2FF;
+  --footer-link: #B9C2FF;
+  --footer-meta: #99A2FF;
   --ring: color-mix(in srgb, var(--accent) 14%, transparent);
   --overlay: color-mix(in srgb, var(--ink) 42%, transparent);
 
@@ -52,34 +53,34 @@
   --shadow-lg: 0 20px 48px rgb(0 0 0 / 0.45);
   --shadow-card-hover: 0 18px 40px color-mix(in srgb, var(--ink) 10%, transparent);
 
-  /* palette scales (from colors_and_type.css) */
+  /* palette scales (commercetools.com swatches; the names are kept) */
   --ct-violet: #6359FF;
-  --ct-violet-600: #4E43D8;
-  --ct-violet-700: #4242B2;
-  --ct-violet-400: #7676FF;
-  --ct-violet-300: #8F8FFF;
-  --ct-violet-200: #C2C2FF;
+  --ct-violet-600: #4E4ED8;
+  --ct-violet-700: #2E2880;
+  --ct-violet-400: #7C80FF;
+  --ct-violet-300: #99A2FF;
+  --ct-violet-200: #B9C2FF;
   --ct-navy: #191741;
-  --ct-navy-700: #252566;
-  --ct-navy-600: #4F4F99;
-  --ct-navy-500: #7979D1;
-  --ct-teal-100: #9FF7EE;
-  --ct-teal-400: #0FDBD1;
+  --ct-navy-700: #3E4065;
+  --ct-navy-600: #6A6C8A;
+  --ct-navy-500: #999BB0;
+  --ct-teal-100: #DBF3F2;
+  --ct-teal-400: #61CCCC;
   --ct-teal-500: #0BBFBF;
-  --ct-teal-600: #0BADA8;
-  --ct-teal-700: #0A948F;
-  --ct-teal-800: #097F79;
-  --ct-amber-100: #FFE9A1;
-  --ct-amber-200: #FFDC6E;
-  --ct-amber-300: #FFD03B;
-  --ct-amber-400: #FFC806;
-  --ct-amber-600: #FF8B00;
-  --ct-stone-50: #FBF9F5;
+  --ct-teal-600: #068D8D;
+  --ct-teal-700: #025E5E;
+  --ct-teal-800: #013333;
+  --ct-amber-100: #FFF5DC;
+  --ct-amber-200: #FFEAB7;
+  --ct-amber-300: #FFDF90;
+  --ct-amber-400: #FFD462;
+  --ct-amber-600: #BE9403;
+  --ct-stone-50: #FCFAF7;
   --ct-stone-100: #F7F2EA;
-  --ct-stone-300: #DEDAD4;
-  --ct-stone-400: #C6C2BC;
-  --ct-stone-600: #94918C;
-  --ct-stone-700: #7C7975;
+  --ct-stone-300: #DFDAD3;
+  --ct-stone-400: #B7B4AE;
+  --ct-stone-600: #7C7975;
+  --ct-stone-700: #454341;
 }
 
 /* Malva Drinks: the same design with another colour set (multibrand D7). Values are the colours of the owner's `styles.css`
