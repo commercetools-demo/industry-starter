@@ -3,7 +3,7 @@ import type { ProductProjection } from '@commercetools/platform-sdk';
 import { apiRoot } from '@/lib/ct/client';
 import { getInventoryDetail } from '@/lib/ct/inventory';
 import { getKeyValueDocumentValue } from '@/lib/ct/preset-bundles';
-import { modifierConfigIdOf, parseFlavorCategoryId, parseModifierConfig } from '@/lib/mappers/drink-modifiers';
+import { modifierConfigIdOf, parseFlavorAddInConfig, parseFlavorCategoryId, parseModifierConfig } from '@/lib/mappers/drink-modifiers';
 import type { FlavorOption, ModifierOption } from '@/lib/types';
 import { getLocalizedString } from '@/lib/utils';
 
@@ -17,6 +17,13 @@ export async function getAllowedModifierIds(projection: Pick<ProductProjection, 
   const configId = modifierConfigIdOf(projection.masterVariant?.attributes);
   if (!configId) return [];
   return parseModifierConfig(await getKeyValueDocumentValue(configId)) ?? [];
+}
+
+/** The flavor add-in product ids a drink offers, in the configuration's order. Empty when it names none. */
+export async function getAllowedAddInIds(projection: Pick<ProductProjection, 'masterVariant'>): Promise<string[]> {
+  const configId = modifierConfigIdOf(projection.masterVariant?.attributes);
+  if (!configId) return [];
+  return parseFlavorAddInConfig(await getKeyValueDocumentValue(configId)) ?? [];
 }
 
 /** Product names by id (published products only; an id that is not found is left out). */
@@ -33,6 +40,13 @@ export async function getModifierNames(ids: readonly string[], locale: string): 
 /** The modifiers the product page offers, in the configuration's order. */
 export async function getModifierOptions(projection: Pick<ProductProjection, 'masterVariant'>, locale: string): Promise<ModifierOption[]> {
   const ids = await getAllowedModifierIds(projection);
+  const names = await getModifierNames(ids, locale);
+  return ids.flatMap((id) => (names[id] ? [{ id, name: names[id] }] : []));
+}
+
+/** The flavor add-ins the product page offers, in the configuration's order. */
+export async function getAddInOptions(projection: Pick<ProductProjection, 'masterVariant'>, locale: string): Promise<ModifierOption[]> {
+  const ids = await getAllowedAddInIds(projection);
   const names = await getModifierNames(ids, locale);
   return ids.flatMap((id) => (names[id] ? [{ id, name: names[id] }] : []));
 }
@@ -68,11 +82,15 @@ export async function getFlavorOptions(projection: Pick<ProductProjection, 'mast
   return categoryId ? readFlavorProducts(categoryId, locale) : [];
 }
 
-/** Every product id the cart accepts on a drink line: its modifiers and its flavors, with the flavors apart (a line takes at most one). */
+/** Every product id the cart accepts on a drink line: its modifiers, flavor add-ins and flavors, with the flavors apart (a line takes at most one). */
 export async function getDrinkChoiceIds(projection: Pick<ProductProjection, 'masterVariant'>): Promise<{ allowed: string[]; flavorIds: string[] }> {
-  const [modifierIds, flavors] = await Promise.all([getAllowedModifierIds(projection), getFlavorOptions(projection, 'en-US')]);
+  const [modifierIds, addInIds, flavors] = await Promise.all([
+    getAllowedModifierIds(projection),
+    getAllowedAddInIds(projection),
+    getFlavorOptions(projection, 'en-US'),
+  ]);
   const flavorIds = flavors.map((f) => f.id);
-  return { allowed: [...modifierIds, ...flavorIds.filter((id) => !modifierIds.includes(id))], flavorIds };
+  return { allowed: [...new Set([...modifierIds, ...addInIds, ...flavorIds])], flavorIds };
 }
 
 /**

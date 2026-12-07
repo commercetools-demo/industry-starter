@@ -8,6 +8,8 @@
  *  - the same document may carry `bundleConfiguration.flavor`, a reference to a category whose products are the coffee pods the
  *    drink can be made with (owner, 2026-11-23). The shopper picks at most one; it is stored on the line like a modifier (the
  *    `modifiers` field is a set of product references), so no line field is added;
+ *  - the same document may carry `bundleConfiguration.possibleFlavorAddIns`, a set of product references (syrups and other
+ *    flavor add-ins, owner 2026-12-07). Optional, any number, like the modifiers, and stored on the line in the same `modifiers` field;
  *  - the drink line is added at the drink's own price with the line type `instore-lineitem-type`; the chosen modifiers are its
  *    custom field `modifiers` (Set of Reference product) and the fulfilment is its field `fulfillment` (US spelling).
  */
@@ -27,8 +29,17 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 
 /** The product ids a configuration offers, in its order, without duplicates; null when the value is not a modifiers configuration. */
 export function parseModifierConfig(value: unknown): string[] | null {
+  return parseProductRefs(value, 'possibleModifiers');
+}
+
+/** The flavor add-in product ids a configuration offers (`possibleFlavorAddIns`), in its order; null when it has none. */
+export function parseFlavorAddInConfig(value: unknown): string[] | null {
+  return parseProductRefs(value, 'possibleFlavorAddIns');
+}
+
+function parseProductRefs(value: unknown, field: string): string[] | null {
   if (!isRecord(value) || !isRecord(value.bundleConfiguration)) return null;
-  const raw = value.bundleConfiguration.possibleModifiers;
+  const raw = value.bundleConfiguration[field];
   if (!Array.isArray(raw)) return null;
   const ids: string[] = [];
   for (const ref of raw) {

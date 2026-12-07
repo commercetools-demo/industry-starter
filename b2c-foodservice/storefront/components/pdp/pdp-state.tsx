@@ -117,8 +117,8 @@ export function PdpProvider({ data, initialSelection, choose, children }: Props)
   );
   // Only ids the page still offers, in the offered order.
   const modifiers = useMemo(
-    () => (data.modifiers ?? []).map((o) => o.id).filter((id) => modifierChoice.includes(id)),
-    [data.modifiers, modifierChoice],
+    () => [...(data.modifiers ?? []), ...(data.addIns ?? [])].map((o) => o.id).filter((id) => modifierChoice.includes(id)),
+    [data.modifiers, data.addIns, modifierChoice],
   );
 
   // Mirror the selection in the address bar without a server round trip or a history entry (Q-H-10).

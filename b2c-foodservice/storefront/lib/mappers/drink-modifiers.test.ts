@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { planFulfilmentSwitch, type PlanLine } from '@/lib/cart/plan';
 import { mapCart } from '@/lib/mappers/cart';
 import {
-  fulfilmentFieldOf, instoreLineCustom, lineModifierIds, modifierConfigIdOf, modifiersKeyOf, normaliseModifierChoice, parseFlavorCategoryId, parseModifierConfig,
+  fulfilmentFieldOf, instoreLineCustom, lineModifierIds, modifierConfigIdOf, modifiersKeyOf, normaliseModifierChoice, parseFlavorAddInConfig, parseFlavorCategoryId, parseModifierConfig,
 } from '@/lib/mappers/drink-modifiers';
 import { ctCart, ctLine, enrichment, vt } from '@/test/cart';
 
@@ -32,6 +32,11 @@ describe('ready-made coffee modifiers: pure helpers', () => {
     expect(parseModifierConfig(CONFIG)).toEqual([WHOLE, OAT, ALMOND]);
     expect(parseModifierConfig({ bundleConfiguration: { presets: [] } })).toBeNull();
     expect(parseModifierConfig(null)).toBeNull();
+  });
+
+  it('reads the flavor add-ins of the configuration in order, without duplicates; none gives null', () => {
+    expect(parseFlavorAddInConfig({ bundleConfiguration: { possibleFlavorAddIns: [ref(ALMOND), ref(WHOLE), ref(ALMOND)] } })).toEqual([ALMOND, WHOLE]);
+    expect(parseFlavorAddInConfig(CONFIG)).toBeNull();
   });
 
   it('reads the configuration id from the drink attribute', () => {

@@ -136,6 +136,8 @@ function Body() {
 
       <ModifierPicker large />
 
+      <ModifierPicker large kind="addIns" />
+
       <DrinkOptionGone error={error} />
       {error && error !== DRINK_OPTION_GONE ? (
         <p role="alert" className="m-0 text-[14.5px] font-medium text-danger-text">

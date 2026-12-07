@@ -33,6 +33,7 @@ export default function BuyBox() {
         <OptionGroup key={s.attr} selector={s} />
       ))}
       {data.modifiers && data.modifiers.length > 0 ? <ModifierPicker /> : null}
+      {data.addIns && data.addIns.length > 0 ? <ModifierPicker kind="addIns" /> : null}
       {drinks ? null : <FulfilmentCards />}
       {!drinks && fulfilment === 'collect' && collectionEnabled ? <CollectBlock /> : !drinks && fulfilment === 'subscribe' ? <SubscribeBlock /> : <ShipBlock />}
       {data.inventoryFailed && fulfilment === 'subscribe' ? (

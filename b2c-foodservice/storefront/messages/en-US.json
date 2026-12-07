@@ -1131,6 +1131,11 @@
       "title": "No longer available",
       "body": "The selected flavor option or milk is not available anymore.",
       "confirm": "OK"
+    },
+    "addIns": {
+      "title": "Flavor add-ins",
+      "titleWithValue": "Flavor add-ins - {value}",
+      "hint": "Optional, choose any"
     }
   },
   "reviews": {

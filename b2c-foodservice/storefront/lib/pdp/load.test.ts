@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
-  product: vi.fn(), inventory: vi.fn(), policies: vi.fn(), cacheCalls: 0, inBrand: vi.fn(), bundle: vi.fn(), modifiers: vi.fn(), choiceStock: vi.fn(),
+  product: vi.fn(), inventory: vi.fn(), policies: vi.fn(), cacheCalls: 0, inBrand: vi.fn(), bundle: vi.fn(), modifiers: vi.fn(), addIns: vi.fn(), choiceStock: vi.fn(),
 }));
 // A memoising stand-in for React's request-scoped cache(): one result per argument list.
 vi.mock('react', () => ({
@@ -18,7 +18,7 @@ vi.mock('react', () => ({
 vi.mock('@/lib/ct/product-detail', () => ({ getProductBySku: h.product, getRecurrencePolicies: h.policies }));
 vi.mock('@/lib/ct/inventory', () => ({ getInventoryDetail: h.inventory }));
 vi.mock('@/lib/ct/preset-bundles', () => ({ getBundleView: h.bundle }));
-vi.mock('@/lib/ct/drink-modifiers', () => ({ getModifierOptions: h.modifiers, getChoiceStock: h.choiceStock }));
+vi.mock('@/lib/ct/drink-modifiers', () => ({ getModifierOptions: h.modifiers, getAddInOptions: h.addIns, getChoiceStock: h.choiceStock }));
 vi.mock('@/lib/ct/product-selections', () => ({ isInBrandSelection: h.inBrand }));
 vi.mock('@/lib/ct/attribute-labels', () => ({ getAttributeLabels: async () => ({}) }));
 vi.mock('@/lib/ct/categories', () => ({ getCategoryTree: async () => [] }));
@@ -34,7 +34,8 @@ const projection = (subscribable = true, type = 'mcf-pods') => ({
 });
 
 beforeEach(() => {
-  for (const f of [h.product, h.inventory, h.policies, h.inBrand, h.choiceStock]) f.mockReset();
+  for (const f of [h.product, h.inventory, h.policies, h.inBrand, h.choiceStock, h.addIns]) f.mockReset();
+  h.addIns.mockResolvedValue([]);
   h.choiceStock.mockImplementation(async (ids: string[]) => Object.fromEntries(ids.map((id) => [id, 5])));
   h.inBrand.mockResolvedValue(true);
   h.inventory.mockResolvedValue({ A: { online: 3, stores: {} } });
@@ -155,5 +156,19 @@ describe('loadProductPage for a preset bundle (V-08)', () => {
     h.choiceStock.mockRejectedValueOnce(Object.assign(new Error('boom'), { statusCode: 503 }));
     expect((await loadProductPage('RD-4', 'en-US'))?.modifiers).toEqual([oat, almond]);
     expect(console.error).toHaveBeenCalledWith(JSON.stringify({ event: 'pdp_choice_stock_failed', status: 503 }));
+  });
+
+  it('a ready-made coffee carries its flavor add-ins, in stock only; a failed read gives null and logs', async () => {
+    const vanilla = { id: 'd5076b2f-0555-471f-878e-d64b53b584f5', name: 'Vanilla syrup' };
+    const caramel = { id: '0b22c9df-ddf1-4ec5-b4f2-5144c26f9359', name: 'Caramel syrup' };
+    h.product.mockResolvedValue(projection(false, 'mcf-ready-drink'));
+    h.modifiers.mockResolvedValue([]);
+    h.addIns.mockResolvedValueOnce([vanilla, caramel]);
+    h.choiceStock.mockResolvedValueOnce({ [vanilla.id]: 3, [caramel.id]: 0 });
+    expect((await loadProductPage('RD-5', 'en-US'))?.addIns).toEqual([vanilla]);
+    expect(h.choiceStock).toHaveBeenCalledWith([vanilla.id, caramel.id]);
+    h.addIns.mockRejectedValueOnce(Object.assign(new Error('boom'), { statusCode: 403 }));
+    expect((await loadProductPage('RD-6', 'en-US'))?.addIns).toBeNull();
+    expect(console.error).toHaveBeenCalledWith(JSON.stringify({ event: 'pdp_addins_failed', status: 403 }));
   });
 });
