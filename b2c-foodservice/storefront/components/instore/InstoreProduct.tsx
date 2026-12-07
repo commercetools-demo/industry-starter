@@ -75,7 +75,8 @@ function Body() {
 
   let headline: string;
   if (variant?.price) {
-    headline = fmt(effectiveUnitPrice(variant.price, quantity));
+    const unit = effectiveUnitPrice(variant.price, quantity);
+    headline = unit.centAmount === 0 ? t('free') : fmt(unit);
   } else if (variant) {
     headline = tp('priceOnRequest');
   } else {
@@ -90,7 +91,9 @@ function Body() {
   const old = variant?.price?.discounted ? variant.price.value : undefined;
 
   const stockState = variant ? (data.inventoryFailed ? null : availabilityState(variant.stock.online, LOW_STOCK_THRESHOLD)) : undefined;
-  const total = state.showTotal && variant?.price ? lineTotal(variant.price, quantity) : null;
+  const sum = state.showTotal && variant?.price ? lineTotal(variant.price, quantity) : null;
+  // A free drink ($0 price) says "Add to bag" without a "$0.00" total.
+  const total = sum && sum.centAmount > 0 ? sum : null;
   const base = tp(`add.${state.key}`, { choice: missingChoice ?? '' });
   const label = total ? tp('add.withTotal', { label: base, total: fmt(total) }) : base;
 
@@ -132,6 +135,8 @@ function Body() {
       <FlavorPicker flavors={flavors} value={flavor} onChange={(id) => setFlavorChoice((cur) => (cur === id ? null : id))} />
 
       <ModifierPicker large />
+
+      <ModifierPicker large kind="addIns" />
 
       <DrinkOptionGone error={error} />
       {error && error !== DRINK_OPTION_GONE ? (

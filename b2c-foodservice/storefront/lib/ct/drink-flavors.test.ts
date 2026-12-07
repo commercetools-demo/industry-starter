@@ -67,6 +67,14 @@ describe('ready-made coffee: pod flavors', () => {
     expect(allowed).toEqual([OAT, 'intenso', 'odacio', 'melozio', 'chiaro']);
     expect(flavorIds).toEqual(['intenso', 'odacio', 'melozio', 'chiaro']);
   });
+
+  it('the cart also accepts the flavor add-ins, any number (they are not flavors)', async () => {
+    const VANILLA = 'd5076b2f-0555-471f-878e-d64b53b584f5';
+    ct.config = { bundleConfiguration: { possibleModifiers: [{ typeId: 'product', id: OAT }], possibleFlavorAddIns: [{ typeId: 'product', id: VANILLA }] } };
+    const { allowed, flavorIds } = await getDrinkChoiceIds(drink);
+    expect(allowed).toEqual([OAT, VANILLA]);
+    expect(flavorIds).toEqual([]);
+  });
 });
 
 describe('ready-made coffee: option stock', () => {

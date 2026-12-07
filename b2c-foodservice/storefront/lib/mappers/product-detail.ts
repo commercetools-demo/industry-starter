@@ -64,7 +64,8 @@ function mapVariantPrice(v: ProductVariant, ctx: DetailContext): VariantPrice | 
   const raw = rawPrice(v, ctx);
   if (!raw) return null;
   const price = mapPrice(raw, ctx.locale);
-  if (!((price.discounted ?? price.value).centAmount > 0)) return null;
+  // A $0 price is a real price (free, e.g. complimentary drinks); only a missing or negative amount is no price.
+  if ((price.discounted ?? price.value).centAmount < 0) return null;
   return {
     value: price.value,
     ...(price.discounted ? { discounted: price.discounted } : {}),
@@ -137,7 +138,7 @@ function taglineOf(description: string | undefined): string {
 /**
  * Product projection (current, with the shopper's price selection) to the product page view model (workstream H, 3.4).
  * Pure. Exported for the page loader and for K, M, N and O. Recurring prices keep the session currency and country and
- * only policies that exist; `price` is null when the variant has no selected price or the amount is 0.
+ * only policies that exist; `price` is null when the variant has no selected price (a $0 price is free, not missing).
  */
 export function mapProductDetail(p: ProductProjection, ctx: DetailContext): ProductDetail {
   const name = getLocalizedString(p.name, ctx.locale);

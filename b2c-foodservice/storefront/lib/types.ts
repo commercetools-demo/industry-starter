@@ -215,6 +215,8 @@ export interface ProductPageData {
   bundle?: BundleView | null;
   /** Ready-made coffee: the modifiers the shopper can pick (any number); null when the configuration cannot be read. Absent for other shapes. */
   modifiers?: ModifierOption[] | null;
+  /** Ready-made coffee: the flavor add-ins the shopper can pick (any number, optional); null when they cannot be read. Absent for other shapes. */
+  addIns?: ModifierOption[] | null;
   /** Ready-made coffee in the In-store companion: the pod flavors the shopper picks from (one); null when they cannot be read. Absent otherwise. */
   flavors?: FlavorOption[] | null;
 }

@@ -12,9 +12,10 @@ import { formatMoney } from '@/lib/utils';
  */
 export default function ProductRow({ row }: { row: InstoreRow }) {
   const t = useTranslations('instore.category');
+  const tp = useTranslations('instore.product');
   const locale = useLocale();
   const price = row.price;
-  const money = price ? formatMoney(price.from.centAmount, price.from.currencyCode, locale) : null;
+  const money = !price ? null : price.from.centAmount === 0 && !price.fromIsRange ? tp('free') : formatMoney(price.from.centAmount, price.from.currencyCode, locale);
   return (
     <Link
       href={`/p/${encodeURIComponent(row.slug)}/${encodeURIComponent(row.sku)}`}

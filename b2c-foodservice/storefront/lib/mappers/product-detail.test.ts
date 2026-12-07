@@ -70,9 +70,9 @@ describe('mapProductDetail', () => {
     expect(mapProductDetail(pods({}, { reviewRatingStatistics: undefined }), ctx()).rating).toBeNull();
   });
 
-  it('price null for zero or missing', () => {
+  it('a $0 price is free, a missing price is null', () => {
     const d = mapProductDetail(pods({ price: price(0) }), ctx());
-    expect(d.variants[0]?.price).toBeNull();
+    expect(d.variants[0]?.price).toEqual({ value: { centAmount: 0, currencyCode: 'USD' }, tiers: [] });
     expect(d.variants[2]?.price).toBeNull(); // no price selected at all
     expect(d.variants[1]?.price).toEqual({ value: { centAmount: 2595, currencyCode: 'USD' }, tiers: [] });
   });

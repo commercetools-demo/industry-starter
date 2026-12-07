@@ -5,7 +5,7 @@ import Icon from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
 
 const BUTTON =
-  'transition-press flex h-14 w-14 shrink-0 items-center justify-center rounded-pill border-0 bg-transparent text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
+  'transition-press flex h-12 w-12 shrink-0 items-center justify-center rounded-pill border-0 bg-transparent text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
 
 /**
  * Quantity stepper with 56 px buttons (workstream R: a thumb in a store, one hand, a bag in the other). Buttons are

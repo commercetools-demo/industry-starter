@@ -144,6 +144,17 @@ describe('In-store product page', () => {
     expect(body).toMatchObject({ sku: 'POD-10', fulfilment: 'delivery' });
   });
 
+  it('a $0 drink reads Free and adds without a total', () => {
+    stubFetch({ ...lines, ...base });
+    const data = podPage();
+    const free = { value: { centAmount: 0, currencyCode: 'USD' }, tiers: [] };
+    const zero = { ...data, product: { ...data.product, variants: data.product.variants.map((v) => ({ ...v, price: free })) } };
+    renderShell(<InstoreProduct data={zero} initialSelection={parseSelection({}, zero.product.selectors, zero.product.variants[0])} />);
+    expect(screen.getByTestId('pdp-price')).toHaveTextContent('Free');
+    expect(screen.getByTestId('add-to-bag')).toBeEnabled();
+    expect(screen.getByTestId('add-to-bag')).not.toHaveTextContent('$');
+  });
+
   it('a successful add goes straight to the bag', async () => {
     nav.push.mockClear();
     // The lines route goes first: the stub matches by prefix, and '/api/cart' would answer for '/api/cart/lines'.
@@ -236,6 +247,26 @@ describe('In-store product page: coffee pod flavor', () => {
     await waitFor(() => expect(t.calls.some((c) => c.url === '/api/cart/lines')).toBe(true));
     const body = JSON.parse(String(t.calls.find((c) => c.url === '/api/cart/lines')?.init?.body)) as { modifiers: string[] };
     expect([...body.modifiers].sort()).toEqual([OAT, MELOZIO].sort());
+  });
+
+  it('flavor add-ins are optional, any number, and travel with the milk', async () => {
+    const VANILLA = 'd5076b2f-0555-471f-878e-d64b53b584f5';
+    const CARAMEL = '0b22c9df-ddf1-4ec5-b4f2-5144c26f9359';
+    const t = stubFetch({ ...lines, ...base });
+    const { data, sel } = page();
+    const withAddIns = { ...data, addIns: [{ id: VANILLA, name: 'Vanilla syrup' }, { id: CARAMEL, name: 'Caramel syrup' }] };
+    renderShell(<InstoreProduct data={withAddIns} initialSelection={sel} />);
+    const user = userEvent.setup();
+    expect(screen.getByTestId('addin-picker')).toHaveTextContent('Flavor add-ins');
+    expect(screen.getByTestId('add-to-bag')).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Oat milk' }));
+    await user.click(screen.getByRole('button', { name: 'Vanilla syrup' }));
+    await user.click(screen.getByRole('button', { name: 'Caramel syrup' }));
+    expect(screen.getByTestId('addin-picker')).toHaveTextContent('Flavor add-ins - Vanilla syrup, Caramel syrup');
+    await user.click(screen.getByTestId('add-to-bag'));
+    await waitFor(() => expect(t.calls.some((c) => c.url === '/api/cart/lines')).toBe(true));
+    const body = JSON.parse(String(t.calls.find((c) => c.url === '/api/cart/lines')?.init?.body)) as { modifiers: string[] };
+    expect([...body.modifiers].sort()).toEqual([OAT, VANILLA, CARAMEL].sort());
   });
 
   it('a drink whose configuration names no flavor shows no picker and adds as before', async () => {
