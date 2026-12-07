@@ -2,6 +2,9 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import type { OrderView } from '@/lib/types';
 
+/** The commercetools InStore (point of sale) product page. */
+export const COMMERCETOOLS_POS_URL = 'https://commercetools.com/products/instore';
+
 /** The In-store order confirmation (D-062): a calm "being prepared" page with the order's lines and how the shopper is told. Server-rendered from the stored order. */
 export default function InstoreConfirmation({ order }: { order: OrderView }) {
   const t = useTranslations('instore.confirmation');
@@ -48,6 +51,15 @@ export default function InstoreConfirmation({ order }: { order: OrderView }) {
       <Link href="/" className="rounded-pill bg-ink px-8 py-4 text-[16px] font-bold text-canvas no-underline">
         {t('again')}
       </Link>
+      <a
+        href={COMMERCETOOLS_POS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="min-h-12 content-center text-[15px] font-semibold text-accent-press underline underline-offset-4"
+        data-testid="learn-more-pos"
+      >
+        {t('learnMore')}
+      </a>
     </div>
   );
 }

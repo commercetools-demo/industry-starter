@@ -1757,13 +1757,13 @@
     }
   },
   "instore": {
-    "badge": "In-store",
+    "badge": "InStore POS",
     "meta": {
-      "title": "Malva Coffee In-store"
+      "title": "commercetools InStore POS"
     },
     "header": {
-      "home": "Malva In-store, home",
-      "brand": "Malva",
+      "home": "commercetools InStore POS, home",
+      "brand": "commercetools",
       "bag": "Bag, {count, plural, =0 {empty} one {# item} other {# items}}"
     },
     "home": {
@@ -1850,7 +1850,7 @@
       },
       "invalid": {
         "title": "That is not one of our barcodes",
-        "body": "Scan the barcode printed on the Malva product, or type its code."
+        "body": "Scan the barcode printed on the product, or type its code."
       },
       "failed": {
         "title": "We couldn't look that up",
@@ -1937,7 +1937,8 @@
       "bodyNamed": "{name}, our barista is making it now. We'll let you know when it's ready.",
       "order": "Order",
       "notify": "We will notify you at",
-      "again": "Start a new order"
+      "again": "Start a new order",
+      "learnMore": "Learn more about commercetools POS"
     }
   },
   "assistant": {
