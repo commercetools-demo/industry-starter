@@ -28,7 +28,7 @@ export default function InstoreShell({ children }: { children: ReactNode }) {
             <span className="truncate font-display text-[22px] font-bold tracking-[-0.02em]">{t('header.brand')}</span>
             <span
               data-testid="instore-badge"
-              className="shrink-0 rounded-pill border-[1.5px] border-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink"
+              className="shrink-0 rounded-pill border-[1.5px] border-ink px-2.5 py-1 text-[11px] leading-4 font-bold uppercase tracking-[0.12em] text-ink"
             >
               {t('badge')}
             </span>

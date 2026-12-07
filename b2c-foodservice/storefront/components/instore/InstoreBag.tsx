@@ -117,8 +117,8 @@ export default function InstoreBag({ initialCart }: { initialCart?: Cart | null 
                   </Link>
                   {line.variantSummary ? <p className="m-0 text-[14px] text-ink-2">{line.variantSummary}</p> : null}
                   <p className="m-0 mt-1 flex items-baseline gap-2 text-[16px] font-semibold text-ink">
-                    <span data-testid="line-total" className="font-display text-accent">{fmt(line.total)}</span>
-                    {line.quantity > 1 ? <span className="text-[13px] font-normal text-ink-3">{t('each', { price: fmt(line.unitPrice) })}</span> : null}
+                    <span data-testid="line-total" className="font-display text-accent">{line.total.centAmount === 0 ? t('totalFree') : fmt(line.total)}</span>
+                    {line.quantity > 1 && line.unitPrice.centAmount > 0 ? <span className="text-[13px] font-normal text-ink-3">{t('each', { price: fmt(line.unitPrice) })}</span> : null}
                   </p>
                   {line.notices.map((n) => (
                     <LineNotice key={n.kind} notice={n} line={line} onShip={() => undefined} pending={pending} />
@@ -157,7 +157,7 @@ export default function InstoreBag({ initialCart }: { initialCart?: Cart | null 
             <span className="text-[13px] font-medium text-ink-3">{t('total', { count: cart.count })}</span>
             <span className="flex items-baseline gap-2" data-testid="bag-total">
               <span className="instore-free text-[30px] leading-none">{t('totalFree')}</span>
-              <s className="text-[14px] text-ink-3">{fmt(cart.total)}</s>
+              {cart.total.centAmount > 0 ? <s className="text-[14px] text-ink-3">{fmt(cart.total)}</s> : null}
             </span>
           </div>
           <Link

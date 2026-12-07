@@ -107,6 +107,7 @@ export function blockers(lines: ReadonlyArray<Pick<CartLine, 'notices' | 'unitPr
   const has = (kinds: string[]) => lines.some((l) => l.notices.some((n) => kinds.includes(n.kind)));
   if (has(['out-of-stock', 'quantity-exceeds-stock'])) out.push('out-of-stock');
   if (has(['collect-unavailable'])) out.push('collect-unavailable');
-  if (lines.some((l) => l.unitPrice.centAmount <= 0)) out.push('price-unavailable');
+  // A $0 line is free (complimentary drinks), not unpriced; only a negative amount blocks.
+  if (lines.some((l) => l.unitPrice.centAmount < 0)) out.push('price-unavailable');
   return out;
 }

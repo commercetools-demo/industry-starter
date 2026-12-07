@@ -28,11 +28,11 @@ const label = (v: AttributeValue | undefined): string | undefined =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? v.label : typeof v === 'string' ? v : undefined;
 const num = (v: AttributeValue | undefined): number | undefined => (typeof v === 'number' ? v : undefined);
 
-/** Amount the shopper pays for a variant: the discounted value when present. Zero is treated as no price. */
+/** Amount the shopper pays for a variant: the discounted value when present. A $0 price is free, not missing. */
 const payable = (v: Variant): { pay: Money; old?: Money; discountName?: string } | undefined => {
   if (!v.price) return undefined;
   const pay = v.price.discounted ?? v.price.value;
-  if (!(pay.centAmount > 0)) return undefined;
+  if (pay.centAmount < 0) return undefined;
   return { pay, ...(v.price.discounted ? { old: v.price.value } : {}), ...(v.price.discountName ? { discountName: v.price.discountName } : {}) };
 };
 

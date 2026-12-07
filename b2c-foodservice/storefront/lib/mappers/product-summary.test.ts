@@ -74,9 +74,9 @@ describe('mapProductSummary', () => {
     const s = mapProductSummary(product({ masterVariant: { ...variant(1, 'S', 1000), price: price(1000, 800) } }), ctx);
     expect(s.price).toMatchObject({ from: { centAmount: 800 }, old: { centAmount: 1000 }, discountName: 'Spring sale' });
   });
-  it('no price maps to null and zero maps to null', () => {
+  it('no price maps to null, a $0 price is free', () => {
     expect(mapProductSummary(product({ masterVariant: variant(1, 'S', null) }), ctx).price).toBeNull();
-    expect(mapProductSummary(product({ masterVariant: variant(1, 'S', 0) }), ctx).price).toBeNull();
+    expect(mapProductSummary(product({ masterVariant: variant(1, 'S', 0) }), ctx).price).not.toBeNull();
   });
   it('requiredChoice for coffee grind and machine colour', () => {
     const coffee = product({

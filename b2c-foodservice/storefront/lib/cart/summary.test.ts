@@ -71,7 +71,8 @@ describe('blockers', () => {
     expect(blockers([ok], true)).toEqual(['below-minimum']);
     expect(blockers([{ ...ok, notices: [{ kind: 'out-of-stock' }] }], false)).toEqual(['out-of-stock']);
     expect(blockers([{ ...ok, notices: [{ kind: 'collect-unavailable' }] }], false)).toEqual(['collect-unavailable']);
-    expect(blockers([{ ...ok, unitPrice: usd(0) }], false)).toEqual(['price-unavailable']);
+    expect(blockers([{ ...ok, unitPrice: usd(0) }], false)).toEqual([]);
+    expect(blockers([{ ...ok, unitPrice: usd(-1) }], false)).toEqual(['price-unavailable']);
   });
 
   it('price changes never block', () => {

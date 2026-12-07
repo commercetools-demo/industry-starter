@@ -144,6 +144,17 @@ describe('In-store product page', () => {
     expect(body).toMatchObject({ sku: 'POD-10', fulfilment: 'delivery' });
   });
 
+  it('a $0 drink reads Free and adds without a total', () => {
+    stubFetch({ ...lines, ...base });
+    const data = podPage();
+    const free = { value: { centAmount: 0, currencyCode: 'USD' }, tiers: [] };
+    const zero = { ...data, product: { ...data.product, variants: data.product.variants.map((v) => ({ ...v, price: free })) } };
+    renderShell(<InstoreProduct data={zero} initialSelection={parseSelection({}, zero.product.selectors, zero.product.variants[0])} />);
+    expect(screen.getByTestId('pdp-price')).toHaveTextContent('Free');
+    expect(screen.getByTestId('add-to-bag')).toBeEnabled();
+    expect(screen.getByTestId('add-to-bag')).not.toHaveTextContent('$');
+  });
+
   it('a successful add goes straight to the bag', async () => {
     nav.push.mockClear();
     // The lines route goes first: the stub matches by prefix, and '/api/cart' would answer for '/api/cart/lines'.

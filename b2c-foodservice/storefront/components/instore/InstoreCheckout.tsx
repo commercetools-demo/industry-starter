@@ -136,7 +136,7 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
               {l.quantity} × {l.name}
               {l.variantSummary ? <span className="text-ink-2"> ({l.variantSummary})</span> : null}
             </span>
-            <s className="shrink-0 text-ink-3">{fmt(l.total)}</s>
+            {l.total.centAmount > 0 ? <s className="shrink-0 text-ink-3">{fmt(l.total)}</s> : null}
           </div>
         ))}
         <div className="flex justify-between border-t-[1.5px] border-line pt-3 font-display text-[20px] font-bold">

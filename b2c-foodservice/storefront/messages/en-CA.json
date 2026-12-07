@@ -1803,7 +1803,8 @@
         "hint": "Optional, choose one",
         "swipe": "Swipe →",
         "intensity": "Intensity {n}/{max}"
-      }
+      },
+      "free": "Free"
     },
     "bag": {
       "title": "Your bag",
