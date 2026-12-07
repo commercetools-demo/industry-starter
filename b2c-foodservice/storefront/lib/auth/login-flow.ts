@@ -1,5 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
+import { adoptSessionForCustomer } from '@/lib/agent/host/sessions';
+import { getSessionStore } from '@/lib/agent/store';
 import { domainError } from '@/lib/api-domain';
 import { sessionFromLogin } from '@/lib/auth/session-customer';
 import { signIn, type SignInResult } from '@/lib/ct/auth';
@@ -43,12 +45,26 @@ export function isCredentialFailure(e: unknown): boolean {
   return status === 400 || status === 404;
 }
 
+/**
+ * The assistant conversation started before sign-in carries on after it: its session moves from the anonymous id to the customer (the
+ * cookie keeps `agentSessionId`). A failure never blocks the sign-in; the next turn then finds no session, as before this existed.
+ */
+async function keepAssistantConversation(session: Session, customerId: string): Promise<void> {
+  if (!session.agentSessionId || !session.anonymousId) return;
+  try {
+    await adoptSessionForCustomer(getSessionStore(), session.agentSessionId, session.anonymousId, customerId);
+  } catch (e) {
+    console.warn(JSON.stringify({ event: 'assistant_session_keep_failed', status: (e as { status?: unknown } | null)?.status ?? null }));
+  }
+}
+
 /** Writes a fresh session cookie (new iat, fresh signature) and the customer plus merged cart as JSON. */
 export async function signedInResponse(result: SignInResult, session: Session, status = 200): Promise<NextResponse> {
   const body = {
     customer: toAppCustomer(result.customer),
     cart: result.cart ? toAuthCart(result.cart) : null,
   };
+  await keepAssistantConversation(session, result.customer.id);
   const token = await createSessionToken(sessionFromLogin(result, session));
   return setSessionCookie(NextResponse.json(body, { status }), token);
 }

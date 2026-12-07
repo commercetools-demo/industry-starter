@@ -47,30 +47,31 @@
   padding-inline: 16px;
 }
 
-/* The "Roastery" look of the In-store companion (D-062), from the owner's design (MalvaOrderFlow). Only tokens change, so every
-   component re-skins at once; `data-app-mode` is set on <html> by the root layout. The attribute pair outranks the brand's colour
-   set. The manifest colours (lib/instore/manifest.ts) mirror --canvas and --ink. */
+/* The look of the In-store companion: the commercetools website palette (commercetools.com, "rebrand" swatches): primary navy
+   ink, violet accent, the warm "earth" canvas and teal for good news. Only tokens change, so every component re-skins at once;
+   `data-app-mode` is set on <html> by the root layout. The attribute pair outranks the brand's colour set. The manifest colours
+   (lib/instore/manifest.ts) mirror --canvas and --ink. The site's own typefaces are licensed, so the display font stays Archivo
+   (a grotesque like the site's) and the body is DM Sans. */
 html[data-app-mode='instore'][data-brand] {
-  --ink: #2b1a12;
-  --ink-2: #5a3a28;
-  --ink-3: #6b5444;
-  --canvas: #f4ebdd;
-  --canvas-2: #e6d8c3;
-  --surface: #fffaf2;
-  --line: #e3d3bb;
-  --line-2: #d9c8b0;
-  --accent: #b5502a;
-  --accent-press: #8f3d1d;
-  --radius-card: 20px;
-  --radius-field: 14px;
-  --font-archivo: var(--font-fraunces);
+  --ink: #191741;
+  --ink-2: #3e4065;
+  --ink-3: #6a6c8a;
+  --canvas: #faf7f2;
+  --canvas-2: #f7f2ea;
+  --surface: #ffffff;
+  --line: #dfdad3;
+  --line-2: #b7b4ae;
+  --accent: #6359ff;
+  --accent-press: #4e4ed8;
+  --radius-card: 16px;
+  --radius-field: 12px;
   --font-roboto: var(--font-dm-sans);
-  --instore-green: #2f6b4b;
-  --instore-green-bg: #dde8d8;
-  --instore-green-ink: #1f4a33;
+  --instore-green: #025e5e;
+  --instore-green-bg: #dbf3f2;
+  --instore-green-ink: #013333;
 }
 
-/* Serif headings and prices (display font), a sturdy tag on the header, and a soft arch for product pictures. */
+/* Display-font headings and prices, a sturdy tag on the header, and a soft arch for product pictures. */
 html[data-app-mode='instore'] h1,
 html[data-app-mode='instore'] h2 {
   font-family: var(--font-display);

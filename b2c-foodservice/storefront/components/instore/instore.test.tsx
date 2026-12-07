@@ -9,7 +9,7 @@ import enUS from '@/messages/en-US.json';
 import { expectNoAxeViolations } from '@/test/axe';
 import { viewCart, viewLine } from '@/test/cart';
 import { podPage } from '@/test/pdp';
-import { renderShell, stubFetch } from '@/test/shell';
+import { nav, renderShell, stubFetch } from '@/test/shell';
 
 vi.mock('@/i18n/routing', async () => (await import('@/test/shell')).routingMock());
 vi.mock('next/image', () => ({
@@ -19,6 +19,7 @@ vi.mock('next/image', () => ({
 
 import InstoreBag from '@/components/instore/InstoreBag';
 import InstoreCategory from '@/components/instore/InstoreCategory';
+import InstoreConfirmation, { COMMERCETOOLS_POS_URL } from '@/components/instore/InstoreConfirmation';
 import InstoreHome from '@/components/instore/InstoreHome';
 import InstoreProduct from '@/components/instore/InstoreProduct';
 import InstoreShell from '@/components/instore/InstoreShell';
@@ -44,7 +45,7 @@ describe('In-store shell and home', () => {
         <InstoreHome rows={drinks} />
       </InstoreShell>,
     );
-    expect(screen.getByTestId('instore-badge')).toHaveTextContent('In-store');
+    expect(screen.getByTestId('instore-badge')).toHaveTextContent('InStore POS');
     expect(screen.getByTestId('scan-header-button')).toHaveAccessibleName('Scan a barcode');
     expect(screen.getByTestId('scan-fab').className).toMatch(/h-16 w-16/);
     expect(screen.getByTestId('instore-bag-link')).toBeInTheDocument();
@@ -141,6 +142,26 @@ describe('In-store product page', () => {
     await waitFor(() => expect(t.calls.some((c) => c.url === '/api/cart/lines')).toBe(true));
     const body = JSON.parse(String(t.calls.find((c) => c.url === '/api/cart/lines')?.init?.body)) as Record<string, unknown>;
     expect(body).toMatchObject({ sku: 'POD-10', fulfilment: 'delivery' });
+  });
+
+  it('a successful add goes straight to the bag', async () => {
+    nav.push.mockClear();
+    // The lines route goes first: the stub matches by prefix, and '/api/cart' would answer for '/api/cart/lines'.
+    stubFetch({ ...lines, ...base });
+    const data = podPage();
+    renderShell(<InstoreProduct data={data} initialSelection={parseSelection({}, data.product.selectors, data.product.variants[0])} />);
+    await userEvent.setup().click(screen.getByTestId('add-to-bag'));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/bag'));
+  });
+
+  it('a refused add stays on the page', async () => {
+    nav.push.mockClear();
+    const t = stubFetch({ '/api/cart/lines': () => Response.json({ error: { code: 'out_of_stock', message: 'x' } }, { status: 409 }), ...base });
+    const data = podPage();
+    renderShell(<InstoreProduct data={data} initialSelection={parseSelection({}, data.product.selectors, data.product.variants[0])} />);
+    await userEvent.setup().click(screen.getByTestId('add-to-bag'));
+    await waitFor(() => expect(t.calls.some((c) => c.url === '/api/cart/lines')).toBe(true));
+    expect(nav.push).not.toHaveBeenCalled();
   });
 
   it('a ready-made coffee offers its modifiers and sends the chosen ones with the line', async () => {
@@ -257,5 +278,16 @@ describe('Manifest and messages', () => {
     const us = keys((enUS as Record<string, unknown>).instore);
     expect(us.length).toBeGreaterThan(40);
     expect(keys((enCA as Record<string, unknown>).instore)).toEqual(us);
+  });
+});
+
+describe('In-store confirmation', () => {
+  it('links to the commercetools POS page in a new tab', () => {
+    const order = { orderNumber: '1001', lines: [], buyer: null, email: null } as unknown as Parameters<typeof InstoreConfirmation>[0]['order'];
+    renderShell(<InstoreConfirmation order={order} />);
+    const link = screen.getByRole('link', { name: 'Learn more about commercetools POS' });
+    expect(link).toHaveAttribute('href', COMMERCETOOLS_POS_URL);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 });

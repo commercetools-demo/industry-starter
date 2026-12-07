@@ -14,9 +14,8 @@ import OptionGroup from '@/components/pdp/OptionGroup';
 import { PdpProvider, usePdp } from '@/components/pdp/pdp-state';
 import Button from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
-import { useToast } from '@/context/toast';
 import { useAddToCart } from '@/hooks/useAddToCart';
-import { Link } from '@/i18n/routing';
+import { Link, useRouter } from '@/i18n/routing';
 import { availabilityState } from '@/lib/availability';
 import { keyChannels } from '@/lib/cache-keys';
 import { transformListingImageUrl } from '@/lib/ct/image-config';
@@ -49,9 +48,8 @@ export default function InstoreProduct({ data, initialSelection }: { data: Produ
 function Body() {
   const t = useTranslations('instore.product');
   const tp = useTranslations('pdp');
-  const tShell = useTranslations('shell.toast');
   const locale = useLocale();
-  const toast = useToast();
+  const router = useRouter();
   const { data, variant, preview, quantity, setQuantity, minQty, maxQty, missing, modifiers } = usePdp();
   const { add, isAdding, error } = useAddToCart();
   const { product } = data;
@@ -100,7 +98,8 @@ function Body() {
     if (!variant || state.disabled || isAdding) return;
     const chosen = flavor ? [...modifiers, flavor] : modifiers;
     const cart = await add({ sku: variant.sku, quantity, fulfilment: 'delivery', ...(chosen.length > 0 ? { modifiers: chosen } : {}) });
-    if (cart) toast.show(tShell('added'));
+    // Most shoppers order one drink, so a successful add goes straight to the bag to pay.
+    if (cart) router.push('/bag');
   };
 
   return (
