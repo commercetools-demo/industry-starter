@@ -1773,8 +1773,6 @@
     },
     "home": {
       "title": "What are you looking for?",
-      "scan": "Scan a barcode",
-      "scanHint": "Point your camera at the code on the product.",
       "drinks": "Our coffee",
       "empty": "No coffee is on the menu right now."
     },
@@ -1818,9 +1816,8 @@
       "retry": "Try again",
       "empty": {
         "title": "Your bag is empty",
-        "body": "Scan a barcode or browse a category to add something.",
-        "scan": "Scan a barcode",
-        "browse": "Browse categories"
+        "body": "Browse the menu to add a coffee.",
+        "browse": "Browse the menu"
       },
       "each": "{price} each",
       "barLabel": "Bag total and checkout",
@@ -1902,28 +1899,24 @@
         "title": "Who is this order for?",
         "name": "Enter my name",
         "badge": "Scan my badge",
-        "nameLabel": "Your name",
+        "nameLabel": "First and last name",
         "namePlaceholder": "e.g. Sam Rivera"
       },
       "notify": {
         "title": "How do we tell you it's ready?",
-        "email": "Email",
-        "phone": "Phone number",
-        "emailLabel": "Email address",
-        "phoneLabel": "Phone number"
+        "hint": "We'll email you when it's ready",
+        "emailLabel": "Business email"
       },
       "hint": {
-        "name": "Enter your name to continue",
+        "name": "Enter your first and last name to continue",
         "badge": "Take a photo of your badge to continue",
-        "email": "Enter a valid email to continue",
-        "phone": "Enter a valid phone number to continue",
+        "email": "Enter a valid business email to continue",
         "blocked": "Something in your bag needs attention"
       },
       "place": "Place free order",
       "placing": "Placing your order…",
       "error": "We couldn't place your order. Please try again.",
       "barLabel": "Place your order",
-      "scanAnother": "Scan another item",
       "badge": {
         "take": "Take a photo of your badge",
         "retake": "Retake",

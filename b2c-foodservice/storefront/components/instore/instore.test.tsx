@@ -19,6 +19,7 @@ vi.mock('next/image', () => ({
 
 import InstoreBag from '@/components/instore/InstoreBag';
 import InstoreCategory from '@/components/instore/InstoreCategory';
+import InstoreCheckout from '@/components/instore/InstoreCheckout';
 import InstoreConfirmation, { COMMERCETOOLS_POS_URL } from '@/components/instore/InstoreConfirmation';
 import InstoreHome from '@/components/instore/InstoreHome';
 import InstoreProduct from '@/components/instore/InstoreProduct';
@@ -38,7 +39,7 @@ const drinks = [
 ];
 
 describe('In-store shell and home', () => {
-  it('shows the In-store badge, a labelled camera button, the bag, no footer and no mega menu', async () => {
+  it('shows the In-store badge, no scan button, the bag, no footer and no mega menu', async () => {
     stubFetch(base);
     const { container } = renderShell(
       <InstoreShell>
@@ -46,8 +47,9 @@ describe('In-store shell and home', () => {
       </InstoreShell>,
     );
     expect(screen.getByTestId('instore-badge')).toHaveTextContent('InStore POS');
-    expect(screen.getByTestId('scan-header-button')).toHaveAccessibleName('Scan a barcode');
-    expect(screen.getByTestId('scan-fab').className).toMatch(/h-16 w-16/);
+    expect(screen.queryByTestId('scan-header-button')).toBeNull();
+    expect(screen.queryByTestId('scan-fab')).toBeNull();
+    expect(screen.queryByTestId('scan-hero-button')).toBeNull();
     expect(screen.getByTestId('instore-bag-link')).toBeInTheDocument();
     expect(container.querySelector('footer')).toBeNull();
     expect(container.querySelector('nav')).toBeNull();
@@ -79,16 +81,6 @@ describe('In-store shell and home', () => {
     expect(screen.queryAllByTestId('instore-row')).toHaveLength(0);
   });
 
-  it('the camera button opens the scanner dialog', async () => {
-    stubFetch(base);
-    renderShell(
-      <InstoreShell>
-        <InstoreHome rows={drinks} />
-      </InstoreShell>,
-    );
-    await userEvent.setup().click(screen.getByTestId('scan-hero-button'));
-    expect(await screen.findByRole('dialog', { name: 'Scan a barcode' })).toBeInTheDocument();
-  });
 });
 
 describe('In-store category page', () => {
@@ -279,11 +271,12 @@ describe('In-store product page: coffee pod flavor', () => {
 });
 
 describe('In-store bag', () => {
-  it('an empty bag offers the camera and browsing', () => {
+  it('an empty bag offers browsing the menu, no camera', () => {
     stubFetch(base);
     renderShell(<ScannerProvider><InstoreBag initialCart={null} /></ScannerProvider>);
     expect(screen.getByTestId('instore-empty-bag')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Browse/i })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('button', { name: /Scan/i })).toBeNull();
   });
 
   it('lists the lines with a total and a checkout link', async () => {
@@ -293,6 +286,23 @@ describe('In-store bag', () => {
     expect(screen.getByTestId('bag-total')).toHaveTextContent('$28.15');
     expect(screen.getByTestId('bag-checkout')).toHaveAttribute('href', '/checkout');
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('In-store checkout', () => {
+  it('asks for a first and last name and a business email, with no phone option', async () => {
+    stubFetch(base);
+    renderShell(<ScannerProvider><InstoreCheckout initialCart={viewCart([viewLine({ id: 'a' })])} /></ScannerProvider>);
+    const user = userEvent.setup();
+    expect(screen.getByText('First and last name')).toBeInTheDocument();
+    expect(screen.getByText('Business email')).toBeInTheDocument();
+    expect(screen.queryByText(/phone/i)).toBeNull();
+    await user.type(screen.getByTestId('instore-name'), 'Sam');
+    await user.type(screen.getByTestId('instore-email'), 'sam@company.com');
+    expect(screen.getByTestId('place-order')).toBeDisabled();
+    expect(screen.getByTestId('place-order')).toHaveTextContent('Enter your first and last name to continue');
+    await user.type(screen.getByTestId('instore-name'), ' Rivera');
+    expect(screen.getByTestId('place-order')).toBeEnabled();
   });
 });
 

@@ -4,19 +4,17 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import BadgeCapture from '@/components/instore/BadgeCapture';
 import InstoreBottomBar from '@/components/instore/InstoreBottomBar';
-import { useScanner } from '@/components/instore/scan/scanner-context';
 import Icon from '@/components/ui/Icon';
 import { ApiError } from '@/hooks/fetcher';
 import { useCart } from '@/hooks/useCart';
 import { useInstoreOrder } from '@/hooks/useInstoreOrder';
 import { Link, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
-import { emailOk, nameOk, phoneOk, type InstoreOrderForm } from '@/lib/checkout/instore-form';
+import { emailOk, nameOk, type InstoreOrderForm } from '@/lib/checkout/instore-form';
 import type { Cart } from '@/lib/types';
 import { formatMoney } from '@/lib/utils';
 
 type Who = 'name' | 'badge';
-type Notify = 'email' | 'phone';
 
 const inputClass = 'h-[54px] w-full rounded-field border-[1.5px] border-line-2 bg-surface px-3.5 text-[16px] text-ink outline-none focus:border-ink';
 
@@ -55,7 +53,7 @@ function Step({ n, title, hint }: { n: number; title: string; hint: string }) {
 
 /**
  * The In-store checkout (D-062): the booth order is free, so there is no payment. The shopper says who the order is for (a name, or
- * a photo of their badge, taken with the phone's camera and uploaded, D-063) and how to tell them it is ready (email or phone); the server turns
+ * a photo of their badge, taken with the phone's camera and uploaded, D-063) and how to tell them it is ready (a business email); the server turns
  * the bag into an order. The totals show "Free" with the real price struck through (display only: the order keeps its real prices).
  */
 export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | null }) {
@@ -63,15 +61,12 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
   const tb = useTranslations('instore.bag');
   const locale = useLocale();
   const router = useRouter();
-  const { open } = useScanner();
   const { cart, isLoading } = useCart(initialCart === undefined ? {} : { initialCart });
   const { place, busy } = useInstoreOrder();
   const [who, setWho] = useState<Who>('name');
   const [name, setName] = useState('');
   const [badge, setBadge] = useState(false);
-  const [notify, setNotify] = useState<Notify>('email');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
   const [failed, setFailed] = useState<null | 'generic' | 'badge'>(null);
 
   if (isLoading) return <div role="status" aria-label={tb('loading')} className="m-4 h-40 animate-pulse rounded-card bg-canvas-2" />;
@@ -88,15 +83,15 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
 
   const fmt = (m: { centAmount: number; currencyCode: string }) => formatMoney(m.centAmount, m.currencyCode, locale);
   const whoOk = who === 'name' ? nameOk(name) : badge;
-  const notifyOk = notify === 'email' ? emailOk(email) : phoneOk(phone);
+  const notifyOk = emailOk(email);
   const ready = whoOk && notifyOk && cart.canCheckout;
-  const hint = !whoOk ? (who === 'name' ? t('hint.name') : t('hint.badge')) : !notifyOk ? (notify === 'email' ? t('hint.email') : t('hint.phone')) : t('hint.blocked');
+  const hint = !whoOk ? (who === 'name' ? t('hint.name') : t('hint.badge')) : !notifyOk ? t('hint.email') : t('hint.blocked');
 
   const submit = async () => {
     setFailed(null);
     const form: InstoreOrderForm = {
       who: who === 'name' ? { mode: 'name', name } : { mode: 'badge' },
-      notify: notify === 'email' ? { mode: 'email', email } : { mode: 'phone', phone },
+      notify: { mode: 'email', email },
     };
     try {
       const orderId = await place(form);
@@ -160,7 +155,7 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
         {who === 'name' ? (
           <label className="flex flex-col gap-1.5 text-[14px] font-medium">
             {t('who.nameLabel')}
-            <input className={inputClass} type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('who.namePlaceholder')} />
+            <input className={inputClass} type="text" autoComplete="name" data-testid="instore-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('who.namePlaceholder')} />
           </label>
         ) : null}
         {/* Kept mounted while "name" is chosen, so switching back still shows the photo that is on the bag. */}
@@ -170,26 +165,11 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
       </section>
 
       <section className="flex flex-col gap-3" aria-label={t('notify.title')}>
-        <Step n={2} title={t('notify.title')} hint={t('chooseOne')} />
-        <Segment<Notify>
-          value={notify}
-          onChange={setNotify}
-          options={[
-            { id: 'email', label: t('notify.email') },
-            { id: 'phone', label: t('notify.phone') },
-          ]}
-        />
-        {notify === 'email' ? (
-          <label className="flex flex-col gap-1.5 text-[14px] font-medium">
-            {t('notify.emailLabel')}
-            <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
-          </label>
-        ) : (
-          <label className="flex flex-col gap-1.5 text-[14px] font-medium">
-            {t('notify.phoneLabel')}
-            <input className={inputClass} type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 555 123 4567" />
-          </label>
-        )}
+        <Step n={2} title={t('notify.title')} hint={t('notify.hint')} />
+        <label className="flex flex-col gap-1.5 text-[14px] font-medium">
+          {t('notify.emailLabel')}
+          <input className={inputClass} type="email" autoComplete="work email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" data-testid="instore-email" />
+        </label>
       </section>
 
       {failed ? (
@@ -209,9 +189,6 @@ export default function InstoreCheckout({ initialCart }: { initialCart?: Cart | 
           {busy ? t('placing') : ready ? t('place') : hint}
         </button>
       </InstoreBottomBar>
-      <button type="button" onClick={open} className="sr-only">
-        {t('scanAnother')}
-      </button>
     </div>
   );
 }

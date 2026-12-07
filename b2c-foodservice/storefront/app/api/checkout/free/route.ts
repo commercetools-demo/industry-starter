@@ -11,7 +11,7 @@ import { getMarket, getSession } from '@/lib/session';
 export const dynamic = 'force-dynamic';
 
 /**
- * POST /api/checkout/free { who: { mode: 'name', name } | { mode: 'badge' }, notify: { mode: 'email', email } | { mode: 'phone', phone } }
+ * POST /api/checkout/free { who: { mode: 'name', name } | { mode: 'badge' }, notify: { mode: 'email', email } }
  * -> 200 { orderId } (D-062). The In-store companion's checkout: the booth order is free, so the session's bag becomes an order
  * with no payment, and the bag leaves the session. The cart is read only from the session; the body never names one. The website
  * has no such route (404). Idempotent: the order number is the bag's, so a repeat finds the first order.
