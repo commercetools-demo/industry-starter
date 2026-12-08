@@ -29,12 +29,13 @@
   --ring: color-mix(in srgb, var(--accent) 14%, transparent);
   --overlay: color-mix(in srgb, var(--ink) 42%, transparent);
 
-  /* machine colour swatches (keys from the seed COLOURS) */
+  /* colour swatches (machine keys from the seed COLOURS; classic-navy from the gift set colour enum) */
   --swatch-black: #1C1B1F;
   --swatch-white: #F7F7F5;
   --swatch-red: #B3262B;
   --swatch-silver: #B8BCC2;
   --swatch-cream: #EADFC8;
+  --swatch-classic-navy: #1F2A44;
   --swatch-fallback: var(--canvas-2);
 
   /* shape */

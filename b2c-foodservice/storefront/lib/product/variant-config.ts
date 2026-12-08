@@ -41,7 +41,7 @@ export const SHAPE_SELECTORS: Record<ProductShape, SelectorConfig[]> = {
     { attr: 'bundle', renderer: 'pill', required: true },
   ],
   accessory: [{ attr: 'colour', renderer: 'colour', required: true }],
-  gift: [],
+  gift: [{ attr: 'colour', renderer: 'colour', required: true }],
   // Malva Drinks: one variant per size line; the scraped size text is the label.
   drink: [{ attr: 'drinkSize', renderer: 'pill', required: true }],
 };
