@@ -41,6 +41,11 @@ export default function OrderSummary({ state, instore = false }: { state: Checko
             <div className="min-w-0 flex-1">
               <p className="m-0 text-[13px] font-semibold text-ink">{l.name}</p>
               <p className="m-0 text-[11.5px] text-ink-3">{[l.variantSummary, t('summary.quantity', { quantity: l.quantity })].filter(Boolean).join(' · ')}</p>
+              {l.discount ? (
+                <p className="m-0 text-[11.5px] font-medium text-teal-text" data-testid="summary-line-discount">
+                  {t('summary.lineDiscount', { amount: money(l.discount) })}
+                </p>
+              ) : null}
               <LineMarker line={l} />
             </div>
             <span className="shrink-0 text-[13px] font-semibold">{money(l.total)}</span>
@@ -61,6 +66,7 @@ export default function OrderSummary({ state, instore = false }: { state: Checko
           {applied.map((c) => (
             <li key={c.code} data-testid="code-pill" className="rounded-pill bg-canvas-2 px-3 py-1 text-[12px] font-semibold text-teal-text">
               {c.code}
+              {c.savingCents ? <span data-testid="code-saving"> -{m(c.savingCents)}</span> : null}
             </li>
           ))}
         </ul>

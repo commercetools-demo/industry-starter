@@ -132,6 +132,14 @@ describe('codeSavings', () => {
   it('Per code saving is summed from included discounts', () => {
     expect(views[0]).toMatchObject({ code: 'WELCOME10', label: 'Welcome', state: 'applied', savingCents: 200 });
   });
+  it('A total-price discount (WELCOME10 on the cart total) counts toward its code', () => {
+    const total: SavingsCart = {
+      lineItems: [{ discountedPricePerQuantity: [] }],
+      discountOnTotalPrice: { includedDiscounts: [{ discount: { id: 'cd-w' }, discountedAmount: { centAmount: 320 } }] },
+      discountCodes: [{ state: 'MatchesCart', discountCode: { id: 'a', obj: { code: 'WELCOME10', cartDiscounts: [{ id: 'cd-w' }] } } }],
+    };
+    expect(codeSavings(total, 'en-US')[0]).toMatchObject({ code: 'WELCOME10', savingCents: 320 });
+  });
   it('Free shipping code', () => {
     expect(views[1]).toMatchObject({ code: 'FREESHIP', savingCents: 695 });
   });

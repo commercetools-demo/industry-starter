@@ -9,6 +9,11 @@ describe('security headers', () => {
     }
     expect(csp).not.toContain('unsafe-eval');
   });
+  it('frames may come from the commercetools hosts and the privacy-enhanced YouTube host only', () => {
+    const frame = contentSecurityPolicy(false).split('; ').find((d) => d.startsWith('frame-src '));
+    expect(frame).toBe('frame-src https://*.commercetools.com https://www.youtube-nocookie.com');
+  });
+
   it('development policy adds eval and websockets for hot reload only', () => {
     expect(contentSecurityPolicy(true)).toContain("'unsafe-eval'");
     expect(contentSecurityPolicy(false)).not.toContain('ws:');

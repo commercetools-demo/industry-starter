@@ -77,6 +77,19 @@ describe('mapProductDetail', () => {
     expect(d.variants[1]?.price).toEqual({ value: { centAmount: 2595, currencyCode: 'USD' }, tiers: [] });
   });
 
+  it('a gift set with two colours offers a colour swatch choice', () => {
+    const gift = pods({ attributes: [{ name: 'colour', value: enumVal('black', 'Black') }] }, {
+      productType: { typeId: 'product-type', id: 'pt', obj: { key: 'mcf-gift-set' } },
+      attributes: [],
+      variants: [{ id: 2, sku: 'GIFT-NAVY', images: [], attributes: [{ name: 'colour', value: enumVal('classic-navy', 'Classic Navy') }], price: price(4500) }],
+    });
+    const d = mapProductDetail(gift, ctx());
+    expect(d.shape).toBe('gift');
+    expect(d.selectors).toEqual([
+      { attr: 'colour', renderer: 'colour', required: true, options: [{ value: 'black', label: 'Black' }, { value: 'classic-navy', label: 'Classic Navy' }] },
+    ]);
+  });
+
   it('selectors only for attributes with more than one value', () => {
     const d = mapProductDetail(pods(), ctx());
     expect(d.selectors.map((s) => s.attr)).toEqual(['capsulesPerPack']);

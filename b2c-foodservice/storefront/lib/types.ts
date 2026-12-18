@@ -260,6 +260,11 @@ export interface CartLine {
   unitPrice: Money; oldUnitPrice?: Money;
   /** The engine's line total, verbatim. */
   total: Money;
+  /**
+   * Cart discounts the engine applied to this line (unit price x quantity minus the line total), when any. A discount on the
+   * cart's total price (such as WELCOME10) is not split per line by the engine, so it never shows here; see `Cart.discount`.
+   */
+  discount?: Money;
   fulfilment: Fulfilment;
   /** The brand of the line (custom field `brand`; a line without it is Malva Coffee). The cart UI groups lines by it. */
   brand: 'malva-coffee' | 'malva-drinks';
@@ -286,7 +291,11 @@ export interface CartLine {
 export interface CartGroup { key: GroupKey; kind: Fulfilment; store?: CartLineStore; lineIds: string[] }
 export type CodeState =
   | 'MatchesCart' | 'NotActive' | 'DoesNotMatchCart' | 'MaxApplicationReached' | 'ApplicationStoppedByPreviousDiscount' | 'NotValid';
-export interface AppliedCode { id: string; code: string; name?: string; state: CodeState; reasonKey?: string }
+export interface AppliedCode {
+  id: string; code: string; name?: string; state: CodeState; reasonKey?: string;
+  /** What the code takes off (its cart discounts on lines, shipping and the cart total), when it applies and saves something. */
+  saving?: Money;
+}
 export type CartBlocker = 'empty' | 'below-minimum' | 'out-of-stock' | 'collect-unavailable' | 'price-unavailable';
 export interface CartNudge { sku: string; name: string; price: Money; machineName: string }
 export interface Cart {
@@ -296,7 +305,9 @@ export interface Cart {
   lines: CartLine[]; groups: CartGroup[];
   /** Display sum of the engine's line totals (not a decision input). */
   subtotal: Money;
-  /** Positive amount saved (display sum), null when none. */
+  /** The subtotal before any cart discount (line list prices x quantity), for display: listSubtotal - discount + shipping + tax = total. */
+  listSubtotal: Money;
+  /** Positive amount saved (line discounts plus the discount on the cart's total price), null when none. */
   discount: Money | null;
   shipping: { amount: Money; isFree: boolean } | null;
   tax: { amount: Money; included: boolean } | null;

@@ -107,5 +107,7 @@ export function viewCart(lines: CartLine[], over: Partial<Cart> = {}): Cart {
     total: usd(subtotal + 695 + 120), codes: [],
     freeShipping: shippable === 0 ? { threshold: usd(7500), remaining: null, reached: false } : shippable >= 7500 ? { threshold: usd(7500), remaining: null, reached: true } : { threshold: usd(7500), remaining: usd(7500 - shippable), reached: false },
     minimumOrder: { value: null, shortfall: null }, canCheckout: lines.length > 0, blockers: lines.length > 0 ? [] : ['empty'], nudge: null, ...over,
+    // Before cart discounts: the line totals plus the discount (a test that sets only `discount` keeps the old display sum).
+    listSubtotal: over.listSubtotal ?? usd((over.subtotal?.centAmount ?? subtotal) + (over.discount?.centAmount ?? 0)),
   };
 }
