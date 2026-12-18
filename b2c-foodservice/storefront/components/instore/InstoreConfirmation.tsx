@@ -47,10 +47,10 @@ export default function InstoreConfirmation({ order }: { order: OrderView }) {
           </div>
         ) : null}
       </div>
+      <InstoreVideo title={t('videoTitle')} />
       <Link href="/" className="rounded-pill bg-ink px-8 py-4 text-[16px] font-bold text-canvas no-underline">
         {t('again')}
       </Link>
-      <InstoreVideo title={t('videoTitle')} />
     </div>
   );
 }
