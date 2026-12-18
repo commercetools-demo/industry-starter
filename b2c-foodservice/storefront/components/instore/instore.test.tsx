@@ -20,7 +20,7 @@ vi.mock('next/image', () => ({
 import InstoreBag from '@/components/instore/InstoreBag';
 import InstoreCategory from '@/components/instore/InstoreCategory';
 import InstoreCheckout from '@/components/instore/InstoreCheckout';
-import InstoreConfirmation, { COMMERCETOOLS_POS_URL } from '@/components/instore/InstoreConfirmation';
+import InstoreConfirmation, { INSTORE_VIDEO_SRC } from '@/components/instore/InstoreConfirmation';
 import InstoreHome from '@/components/instore/InstoreHome';
 import InstoreProduct from '@/components/instore/InstoreProduct';
 import InstoreShell from '@/components/instore/InstoreShell';
@@ -323,12 +323,13 @@ describe('Manifest and messages', () => {
 });
 
 describe('In-store confirmation', () => {
-  it('links to the commercetools POS page in a new tab', () => {
+  it('plays the commercetools video, autoplaying muted, instead of a link', () => {
     const order = { orderNumber: '1001', lines: [], buyer: null, email: null } as unknown as Parameters<typeof InstoreConfirmation>[0]['order'];
     renderShell(<InstoreConfirmation order={order} />);
-    const link = screen.getByRole('link', { name: 'Learn more about commercetools POS' });
-    expect(link).toHaveAttribute('href', COMMERCETOOLS_POS_URL);
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    const video = screen.getByTitle('commercetools InStore POS video');
+    expect(video).toHaveAttribute('src', INSTORE_VIDEO_SRC);
+    expect(INSTORE_VIDEO_SRC).toBe('https://www.youtube-nocookie.com/embed/kY7HWpvp5-g?autoplay=1&mute=1&playsinline=1&rel=0');
+    expect(video.getAttribute('allow')).toContain('autoplay');
+    expect(screen.queryByText('Learn more about commercetools POS')).toBeNull();
   });
 });

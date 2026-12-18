@@ -11,6 +11,7 @@
  *   blocking them leaves the widget unstyled.
  * - `media-src` allows `blob:` for the barcode scanner's camera preview (workstream R). A `getUserMedia` stream needs no CSP entry, and
  *   `@zxing/browser` uses no worker and no eval, so `worker-src` stays unset (it falls back to `script-src`). Verified in the browser (R-14).
+ * - `frame-src` also allows YouTube's privacy-enhanced host for the In-store thank-you video.
  * - Images come from the owner's image host, any https origin (`next.config.ts` remotePatterns).
  */
 export interface HeaderPair { key: string; value: string }
@@ -27,7 +28,7 @@ export function contentSecurityPolicy(dev: boolean): string {
     'media-src': ["'self'", 'blob:'],
     'font-src': ["'self'", 'data:', CT_ORIGINS],
     'connect-src': ["'self'", CT_ORIGINS, ...(dev ? ['ws:', 'wss:'] : [])],
-    'frame-src': [CT_ORIGINS],
+    'frame-src': [CT_ORIGINS, 'https://www.youtube-nocookie.com'],
     'frame-ancestors': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
