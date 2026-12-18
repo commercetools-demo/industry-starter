@@ -20,7 +20,8 @@ vi.mock('next/image', () => ({
 import InstoreBag from '@/components/instore/InstoreBag';
 import InstoreCategory from '@/components/instore/InstoreCategory';
 import InstoreCheckout from '@/components/instore/InstoreCheckout';
-import InstoreConfirmation, { INSTORE_VIDEO_SRC } from '@/components/instore/InstoreConfirmation';
+import InstoreConfirmation from '@/components/instore/InstoreConfirmation';
+import { INSTORE_VIDEO_SRC } from '@/components/instore/InstoreVideo';
 import InstoreHome from '@/components/instore/InstoreHome';
 import InstoreProduct from '@/components/instore/InstoreProduct';
 import InstoreShell from '@/components/instore/InstoreShell';
@@ -323,10 +324,10 @@ describe('Manifest and messages', () => {
 });
 
 describe('In-store confirmation', () => {
-  it('plays the commercetools video, autoplaying muted, instead of a link', () => {
+  it('plays the commercetools video, autoplaying muted, instead of a link', async () => {
     const order = { orderNumber: '1001', lines: [], buyer: null, email: null } as unknown as Parameters<typeof InstoreConfirmation>[0]['order'];
     renderShell(<InstoreConfirmation order={order} />);
-    const video = screen.getByTitle('commercetools InStore POS video');
+    const video = await screen.findByTitle('commercetools InStore POS video');
     expect(video).toHaveAttribute('src', INSTORE_VIDEO_SRC);
     expect(INSTORE_VIDEO_SRC).toBe('https://www.youtube-nocookie.com/embed/kY7HWpvp5-g?autoplay=1&mute=1&playsinline=1&rel=0');
     expect(video.getAttribute('allow')).toContain('autoplay');

@@ -1,13 +1,8 @@
 import { useTranslations } from 'next-intl';
+import InstoreVideo from '@/components/instore/InstoreVideo';
 import { Link } from '@/i18n/routing';
 import type { OrderView } from '@/lib/types';
 
-/**
- * The commercetools video on the thank-you page (owner 2026-12-18), from YouTube's privacy-enhanced host (no cookies until it
- * plays). Autoplay: browsers start a video by themselves only when it is muted, so it starts muted and the shopper can unmute it.
- */
-export const INSTORE_VIDEO_ID = 'kY7HWpvp5-g';
-export const INSTORE_VIDEO_SRC = `https://www.youtube-nocookie.com/embed/${INSTORE_VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0`;
 
 /** The In-store order confirmation (D-062): a calm "being prepared" page with the order's lines and how the shopper is told. Server-rendered from the stored order. */
 export default function InstoreConfirmation({ order }: { order: OrderView }) {
@@ -55,17 +50,7 @@ export default function InstoreConfirmation({ order }: { order: OrderView }) {
       <Link href="/" className="rounded-pill bg-ink px-8 py-4 text-[16px] font-bold text-canvas no-underline">
         {t('again')}
       </Link>
-      <div className="relative aspect-video w-full overflow-hidden rounded-card bg-ink">
-        <iframe
-          src={INSTORE_VIDEO_SRC}
-          title={t('videoTitle')}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-          className="absolute inset-0 h-full w-full border-0"
-          data-testid="instore-video"
-        />
-      </div>
+      <InstoreVideo title={t('videoTitle')} />
     </div>
   );
 }
