@@ -21,5 +21,6 @@ Implementation plan for the Malva Coffee online storefront (`storefront/`; marke
 | `verify-plan.mjs` | `node plans/verify-plan.mjs`: checks the plan against the specs |
 | `evidence/<LETTER>/` | Screenshots, read-backs and logs a workstream produced while verifying itself (no secrets) |
 | `notes/questions-<LETTER>.md` | Per-workstream question drafts; the lead consolidates them into `QUESTIONS.md` |
+| `cil/` | **Separate plan:** moving the storefront onto the Commerce Integration Layer where it fits (workstreams X0 to X9, four developers). Start at `cil/README.md`. Its owner rows are `OA-X-*` and `SO-X-*` in `TODO-MANUAL-TESTING.md` |
 
 Specs: `../openspec/specs/` (the `design-*` specs, `bootstrap-and-structure`, `server-architecture-and-data-flow`, `platform-project-setup-and-seed`, `fulfilment-and-availability-model`, `reviews-and-ratings`, and the generated behavioural templates). Design notes and open design questions: `../openspec/changes/b2c-foodservice-design/design.md`. Design export: `../design/`.

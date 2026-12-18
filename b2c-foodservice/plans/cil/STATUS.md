@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 commercetools GmbH. Freely available, AS IS and UNSUPPORTED. -->
+
+# Status of the CIL migration
+
+Developers set `In progress` and `Ready for review`; only the lead sets `Done`. Update the row in the same commit as the last task of a session.
+
+| ID | Workstream | Developer | State | Notes |
+| --- | --- | --- | --- | --- |
+| X0 | Foundations | Dev 1 | Not started | |
+| X1 | Session companion | Dev 1 | Not started | Spike X1-00 by Dev 4 in wave 1 |
+| X2 | Catalog | Dev 2 | Not started | |
+| X3 | Extension subgraph | Dev 3 | Not started | |
+| X4 | Saved items | Dev 4 | Not started | |
+| X5 | Profile and password | Dev 4 | Not started | |
+| X6 | Stores and availability | Dev 3 | Not started | |
+| X7 | Reviews and subscription reads | Dev 4 | Not started | |
+| X8 | Rollout and cleanup | Dev 1 + all | Not started | |
+| X9 | Conditional | lead | Gated | No task may start before its gate is open |
+
+## Environment
+
+| Item | State (2026-12-01) |
+| --- | --- |
+| Project `spec-test-b2c-food` enrolled in CIL | Yes (2026-11-17) |
+| Core schema fetched | Yes, `experiments/cil/core-schema.graphql` (5,684 lines). X0-03 copies it to `storefront/cil/schema/core.graphql` |
+| CIL extension bundle in the project | None from us. The experiments pushed nothing |
+| CIL HTTP allowlist | Empty (the experiment's hosts were removed) |
+| CIL field-visibility rules | 0 |
+| Checkout routing rule | None (`beginPayment` answers `CHECKOUT_NOT_CONFIGURED`) |
+| Brand Stores `mcf-brand-*` | Not created (X2-00) |
+| Extension API client (read-only) | Not created (OA-X-a) |
+| Domain switches in any deploy | All off |
