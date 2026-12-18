@@ -15,6 +15,13 @@ describe('mapOrder (account list fields)', () => {
     expect(o.collect[0]).toMatchObject({ storeName: 'Malva SoHo', hours: '07:00–18:00', lat: 40.72, lng: -74 });
   });
 
+  it('a discount on the order total (WELCOME10) is in the discount, and the subtotal is before it', () => {
+    const money = (centAmount: number) => ({ type: 'centPrecision', currencyCode: 'USD', centAmount, fractionDigits: 2 });
+    const o = view(ctOrder({ discountOnTotalPrice: { discountedAmount: money(200), includedDiscounts: [] } }), 'en-US', NOW);
+    expect(o.totals.subtotalCents).toBe(2000);
+    expect(o.totals.discountCents).toBe(200);
+  });
+
   it('a delivery order has no collect block and counts units', () => {
     const o = view(ctOrder({ lineItems: [ctLine('l1'), ctLine('l2', { quantity: 3 })], shipmentState: 'Shipped' }), 'en-US', NOW);
     expect(o.collect).toEqual([]);

@@ -1,5 +1,6 @@
 import type { Cart as CtCart, LineItem } from '@commercetools/platform-sdk';
 import { toCodeState, stateReasonKey } from '@/lib/cart/discount-reasons';
+import { codeSavings, type SavingsCart } from '@/lib/checkout/summary';
 import { groupKeyOf, groupLines } from '@/lib/cart/plan';
 import { blockers, freeShipping, minimumOrder, variantSummary, type VariantTranslator } from '@/lib/cart/summary';
 import { availabilityState } from '@/lib/availability';
@@ -176,6 +177,7 @@ function mapLine(l: LineItem, e: CartEnrichment, ctx: MapContext): CartLine {
     unitPrice: unit,
     ...(l.price.discounted ? { oldUnitPrice: list } : {}),
     total: mapMoney(l.totalPrice),
+    ...lineDiscount(l),
     fulfilment,
     brand,
     groupKey: groupKeyOf({ fulfilment, store }),
@@ -187,6 +189,13 @@ function mapLine(l: LineItem, e: CartEnrichment, ctx: MapContext): CartLine {
     ...(product ? { shape: product.shape } : {}),
     ...(product?.systemKey ? { systemKey: product.systemKey } : {}),
   };
+}
+
+/** The cart discounts the engine applied to a line: its unit price times the quantity minus its total, when positive. */
+function lineDiscount(l: LineItem): { discount?: Money } {
+  const unit = effectivePrice(l);
+  const off = unit.centAmount * l.quantity - l.totalPrice.centAmount;
+  return off > 0 ? { discount: { centAmount: off, currencyCode: unit.currencyCode } } : {};
 }
 
 /** Stock notices that a part can raise; they are copied onto its bundle row (D8). Price notices stay on the parts. */
@@ -240,13 +249,16 @@ function mapVisibleLine(l: LineItem, all: LineItem[], e: CartEnrichment, ctx: Ma
 }
 
 function mapCodes(ct: CtCart, locale: string): AppliedCode[] {
-  return (ct.discountCodes ?? []).map((d) => {
+  const savings = codeSavings(ct as unknown as SavingsCart, locale);
+  return (ct.discountCodes ?? []).map((d, i) => {
     const state = toCodeState(d.state);
     const obj = d.discountCode.obj;
     const name = obj?.name ? getLocalizedString(obj.name, locale) : '';
     const reasonKey = stateReasonKey(state);
+    const saving = savings[i]?.savingCents ?? 0;
     return {
       id: d.discountCode.id, code: obj?.code ?? '', ...(name ? { name } : {}), state, ...(reasonKey ? { reasonKey } : {}),
+      ...(saving > 0 ? { saving: { centAmount: saving, currencyCode: ct.totalPrice.currencyCode } } : {}),
     };
   });
 }
@@ -275,7 +287,9 @@ export function mapCart(ct: CtCart, enrichment: CartEnrichment, ctx: MapContext)
   const lines = ct.lineItems.filter((l) => !isBundleChild(l)).map((l) => mapVisibleLine(l, ct.lineItems, enrichment, ctx));
   const sum = (f: (l: LineItem) => number) => ct.lineItems.reduce((n, l) => n + f(l), 0);
   const subtotal: Money = { centAmount: sum((l) => l.totalPrice.centAmount), currencyCode: currency };
-  const saved = sum((l) => Math.max(0, effectivePrice(l).centAmount * l.quantity - l.totalPrice.centAmount));
+  const lineSaved = sum((l) => Math.max(0, effectivePrice(l).centAmount * l.quantity - l.totalPrice.centAmount));
+  // A cart discount on the total price (WELCOME10) leaves the lines alone; the engine reports it here only.
+  const saved = lineSaved + (ct.discountOnTotalPrice?.discountedAmount.centAmount ?? 0);
   const taxed = ct.taxedPrice;
   const total = mapMoney(taxed?.totalGross ?? ct.totalPrice);
   const shipping = shippingOf(ct);
@@ -295,6 +309,7 @@ export function mapCart(ct: CtCart, enrichment: CartEnrichment, ctx: MapContext)
     count: unitsOf(ct.lineItems),
     lines, groups: groupLines(lines),
     subtotal,
+    listSubtotal: { centAmount: subtotal.centAmount + lineSaved, currencyCode: currency },
     discount: saved > 0 ? { centAmount: saved, currencyCode: currency } : null,
     shipping, tax, total,
     codes: mapCodes(ct, ctx.locale),

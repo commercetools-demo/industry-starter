@@ -40,10 +40,11 @@ export default function OrderSummary({ cart, ui }: { cart: Cart; ui: CartUi }) {
         {t('summary.title')}
       </h2>
       <dl className="m-0 flex flex-col gap-2.5">
-        {/* The engine's line totals are already net of the cart discount; shown with a Discount row they would be subtracted twice. */}
+        {/* Subtotal before any cart discount (the engine's line totals are already net of line discounts, and a discount on the
+            cart's total touches no line): Subtotal - Discount + Shipping + Tax = Total. */}
         <Row
           label={t('summary.subtotal')}
-          value={money(cart.discount ? { ...cart.subtotal, centAmount: cart.subtotal.centAmount + cart.discount.centAmount } : cart.subtotal)}
+          value={money(cart.listSubtotal)}
         />
         {cart.discount ? <Row label={t('summary.discount')} value={`-${money(cart.discount)}`} tone="discount" /> : null}
         <Row

@@ -4,14 +4,15 @@ import { useTranslations } from 'next-intl';
 import Icon from '@/components/ui/Icon';
 import { CART_PENDING } from '@/hooks/useCartMutations';
 import type { Cart } from '@/lib/types';
-import type { CartUi } from './use-cart-ui';
+import { useMoney, type CartUi } from './use-cart-ui';
 
 /**
- * Applied code chips: the code in mono, its name when there is one, and a remove button. A code that no longer matches
+ * Applied code chips: the code in mono, its name when there is one, what it takes off, and a remove button. A code that no longer matches
  * (the line it depended on was removed, it expired) stays visible, muted, with the reason; the totals already exclude it.
  */
 export default function AppliedCodes({ cart, ui }: { cart: Cart; ui: CartUi }) {
   const t = useTranslations('cart.code');
+  const money = useMoney();
   if (cart.codes.length === 0) return null;
   return (
     <ul aria-label={t('applied')} className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
@@ -25,6 +26,7 @@ export default function AppliedCodes({ cart, ui }: { cart: Cart; ui: CartUi }) {
           >
             <span className="font-mono font-medium">{c.code}</span>
             {c.name ? <span>{c.name}</span> : null}
+            {active && c.saving ? <span className="font-semibold" data-testid="code-saving">-{money(c.saving)}</span> : null}
             {c.reasonKey ? <span role="status">{t(c.reasonKey.replace('code.', '') as 'reason.NotActive')}</span> : null}
             <button
               type="button"

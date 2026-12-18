@@ -26,6 +26,12 @@ describe('checkout summary (K-09)', () => {
     expect(within(totals).getByText('Shipping').nextSibling).toHaveTextContent('$6.95');
     expect(within(totals).getByText('Tax').nextSibling).toHaveTextContent('$2.16');
   });
+  it('a line with a cart discount shows the amount off', () => {
+    const line = { ...ship, discount: { centAmount: 150, currencyCode: 'USD' } };
+    renderWithIntl(<OrderSummary state={checkoutState(viewCart([line]))} />);
+    expect(screen.getByTestId('summary-line-discount')).toHaveTextContent('$1.50 off');
+  });
+
   it('Applied code pills are read from the cart', () => {
     const state = checkoutState(viewCart([ship]), {
       codes: [
@@ -34,7 +40,7 @@ describe('checkout summary (K-09)', () => {
       ],
     });
     renderWithIntl(<OrderSummary state={state} />);
-    expect(screen.getAllByTestId('code-pill').map((p) => p.textContent)).toEqual(['WELCOME10']);
+    expect(screen.getAllByTestId('code-pill').map((p) => p.textContent)).toEqual(['WELCOME10 -$2.00']);
     expect(screen.getByText("COFFEE15: Your bag doesn't meet this offer yet.")).toBeInTheDocument();
   });
   it('Discount row shows only above zero', () => {

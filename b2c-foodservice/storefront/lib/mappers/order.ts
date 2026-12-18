@@ -233,7 +233,9 @@ export function mapOrder(o: Order, ctx: OrderMapContext): OrderView {
       : null;
 
   const goods = o.lineItems.reduce((n, l) => n + l.totalPrice.centAmount, 0);
-  const saved = o.lineItems.reduce((n, l) => n + Math.max(0, effectivePrice(l).centAmount * l.quantity - l.totalPrice.centAmount), 0);
+  const lineSaved = o.lineItems.reduce((n, l) => n + Math.max(0, effectivePrice(l).centAmount * l.quantity - l.totalPrice.centAmount), 0);
+  // A discount on the order's total price (WELCOME10) touches no line; the engine reports it here only.
+  const saved = lineSaved + (o.discountOnTotalPrice?.discountedAmount.centAmount ?? 0);
   const shippingCents = info ? (info.discountedPrice?.value.centAmount ?? info.price.centAmount) : 0;
   const taxCents = o.taxedPrice?.totalTax?.centAmount ?? 0;
   const totalCents = o.taxedPrice ? o.taxedPrice.totalGross.centAmount : o.totalPrice.centAmount + shippingCents;
@@ -271,7 +273,7 @@ export function mapOrder(o: Order, ctx: OrderMapContext): OrderView {
       const schedule = scheduleOf(l);
       return schedule ? [{ lineId: l.id, schedule }] : [];
     }),
-    totals: { subtotalCents: goods + saved, discountCents: saved, shippingCents, taxCents, totalCents },
+    totals: { subtotalCents: goods + lineSaved, discountCents: saved, shippingCents, taxCents, totalCents },
     linked: ctx.linked ?? [],
     returns: returnsOf(o.returnInfo, names),
     canReturn: canReturn({ status, completedAt, returnable }, ctx.now, RETURN_WINDOW_DAYS),

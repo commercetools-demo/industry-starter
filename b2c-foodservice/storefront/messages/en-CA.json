@@ -401,7 +401,8 @@
         "badge": "Bundle · save {percent}%",
         "includes": "Includes",
         "together": "Delivered or collected together"
-      }
+      },
+      "discount": "{amount} off"
     },
     "notice": {
       "priceUpdated": "Price updated",
@@ -1272,7 +1273,8 @@
       "free": "Free",
       "nextStep": "Calculated in secure checkout",
       "quantity": "x{quantity}",
-      "codes": "Codes"
+      "codes": "Codes",
+      "lineDiscount": "{amount} off"
     },
     "promo": {
       "reasons": {

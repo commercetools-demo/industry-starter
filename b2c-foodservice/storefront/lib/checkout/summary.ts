@@ -3,7 +3,7 @@ import { collectionOffered } from '@/lib/checkout/fulfilment-plan';
 
 /**
  * Checkout summary (workstream K, 3.5). Every figure is read from the cart view, which reads the engine: no tax rate, no
- * threshold and no shipping price is a constant here. `subtotalCents` is the sum before cart discounts.
+ * threshold and no shipping price is a constant here. `subtotalCents` is the sum before cart discounts (`listSubtotal`).
  */
 export function buildSummary(cart: Cart): SummaryView {
   const discount = cart.discount?.centAmount ?? 0;
@@ -12,7 +12,7 @@ export function buildSummary(cart: Cart): SummaryView {
   const total = cart.tax ? cart.total.centAmount : cart.total.centAmount + (shipping ?? 0);
   return {
     currency: cart.currency,
-    subtotalCents: cart.subtotal.centAmount + discount,
+    subtotalCents: cart.listSubtotal.centAmount,
     discountCents: discount,
     shippingCents: shipping,
     shippingFree: cart.shipping?.isFree ?? false,
@@ -49,6 +49,7 @@ export interface SavingsCart {
   lineItems: { discountedPricePerQuantity?: { quantity: number; discountedPrice: { includedDiscounts: IncludedDiscountLike[] } }[] }[];
   shipping?: { shippingInfo: { discountedPrice?: { includedDiscounts: IncludedDiscountLike[] } } }[];
   shippingInfo?: { discountedPrice?: { includedDiscounts: IncludedDiscountLike[] } };
+  discountOnTotalPrice?: { includedDiscounts: IncludedDiscountLike[] };
   discountCodes?: {
     state: string;
     discountCode: { id: string; obj?: { code: string; name?: Record<string, string>; cartDiscounts: { id: string }[] } };
@@ -60,7 +61,8 @@ const REASONS = ['DoesNotMatchCart', 'NotActive', 'NotValid', 'MaxApplicationRea
 /**
  * Discount codes read back from the cart (K-05). `MatchesCart` is applied; every other state is `not_applicable` with its
  * own reason key (`checkout.promo.reasons.<state>`). Saving per code: the sum of the included discount amounts (times the
- * quantity of the entry) of the cart discounts that belong to the code, plus shipping discounts of the same discounts.
+ * quantity of the entry) of the cart discounts that belong to the code, plus shipping discounts of the same discounts, plus their
+ * part of the discount on the cart's total price (a total-price discount such as WELCOME10 touches no line).
  */
 export function codeSavings(cart: SavingsCart, locale: string): DiscountCodeView[] {
   return (cart.discountCodes ?? []).map((d) => {
@@ -73,6 +75,7 @@ export function codeSavings(cart: SavingsCart, locale: string): DiscountCodeView
     }
     const shipping = cart.shipping?.map((s) => s.shippingInfo) ?? (cart.shippingInfo ? [cart.shippingInfo] : []);
     for (const s of shipping) for (const inc of s.discountedPrice?.includedDiscounts ?? []) if (ids.has(inc.discount.id)) saving += inc.discountedAmount.centAmount;
+    for (const inc of cart.discountOnTotalPrice?.includedDiscounts ?? []) if (ids.has(inc.discount.id)) saving += inc.discountedAmount.centAmount;
     const applied = d.state === 'MatchesCart';
     const name = d.discountCode.obj?.name;
     const label = name ? (name[locale] ?? Object.values(name)[0] ?? null) : null;

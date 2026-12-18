@@ -27,6 +27,33 @@ describe('mapCart', () => {
     expect(mapCart(ctCart({ lines: [lines[1]] }), enrichment(), ctx).discount).toBeNull();
   });
 
+  it('a line discount shows on its line; listSubtotal is before any cart discount', () => {
+    const lines = [
+      ctLine({ id: 'a', sku: 'S1', quantity: 2, cents: 1000, totalCents: 1800 }),
+      ctLine({ id: 'b', sku: 'S2', quantity: 1, cents: 500 }),
+    ];
+    const view = mapCart(ctCart({ lines }), enrichment(), ctx);
+    expect(view.lines[0].discount).toEqual(usd(200));
+    expect(view.lines[1].discount).toBeUndefined();
+    expect(view.listSubtotal).toEqual(usd(2500));
+  });
+
+  it('a discount on the total price (WELCOME10) counts in the discount and on its code, not on the lines', () => {
+    const lines = [ctLine({ id: 'a', sku: 'S1', quantity: 2, cents: 1000 }), ctLine({ id: 'b', sku: 'S2', quantity: 1, cents: 500 })];
+    const base = ctCart({ lines, codes: [{ id: 'c1', code: 'WELCOME10', state: 'MatchesCart', name: 'Welcome 10%' }] });
+    const welcome = {
+      ...base,
+      discountOnTotalPrice: { discountedAmount: { type: 'centPrecision', currencyCode: 'USD', centAmount: 320, fractionDigits: 2 }, includedDiscounts: [{ discount: { typeId: 'cart-discount', id: 'cd-w' }, discountedAmount: { type: 'centPrecision', currencyCode: 'USD', centAmount: 320, fractionDigits: 2 } }] },
+      discountCodes: base.discountCodes.map((d) => ({ ...d, discountCode: { ...d.discountCode, obj: { ...d.discountCode.obj, cartDiscounts: [{ typeId: 'cart-discount', id: 'cd-w' }] } } })),
+    } as typeof base;
+    const view = mapCart(welcome, enrichment(), ctx);
+    expect(view.subtotal).toEqual(usd(2500));
+    expect(view.listSubtotal).toEqual(usd(2500));
+    expect(view.discount).toEqual(usd(320));
+    expect(view.lines.every((l) => l.discount === undefined)).toBe(true);
+    expect(view.codes[0]).toMatchObject({ code: 'WELCOME10', saving: usd(320) });
+  });
+
   it('fulfilment read from the custom field and derived when missing', () => {
     expect(fulfilmentOf(ctLine({ id: 'a', sku: 'S', fulfilment: 'collect', channelId: 'ch-soho' }))).toBe('collect');
     expect(fulfilmentOf(ctLine({ id: 'a', sku: 'S', fulfilment: null, channelId: 'ch-soho' }))).toBe('collect');

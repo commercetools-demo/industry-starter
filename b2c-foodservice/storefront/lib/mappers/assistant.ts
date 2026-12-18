@@ -186,7 +186,7 @@ export function totalsFromView(view: CartView): CartTotals | null {
   return {
     currency: view.currency,
     totalMinor: view.total.centAmount,
-    ...(view.discount ? { subtotalMinor: view.subtotal.centAmount } : {}),
+    ...(view.discount ? { subtotalMinor: view.listSubtotal.centAmount } : {}),
     ...(view.discount && view.discount.centAmount !== 0 ? { discountMinor: view.discount.centAmount } : {}),
   };
 }

@@ -63,6 +63,11 @@ export default function CartLineRow({ line, ui }: { line: CartLine; ui: CartUi }
           {line.oldUnitPrice ? <s className="mr-1.5">{money(line.oldUnitPrice)}</s> : null}
           {money(line.unitPrice)}
         </p>
+        {line.discount ? (
+          <p className="m-0 mt-0.5 text-[12.5px] font-medium text-teal-text" data-testid="line-discount">
+            {t('discount', { amount: money(line.discount) })}
+          </p>
+        ) : null}
         <div className="mt-2">
           <FulfilmentBadge line={line} variant="page" />
         </div>

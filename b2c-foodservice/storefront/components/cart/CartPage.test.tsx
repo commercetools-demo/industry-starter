@@ -348,6 +348,13 @@ describe('discount codes (I-10)', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('an applied code shows what it takes off, and a discounted line shows its amount off', () => {
+    const line = { ...ship('d'), discount: usd(150) };
+    setup(viewCart([line], { codes: [{ id: 'c-1', code: 'WELCOME10', name: 'Welcome', state: 'MatchesCart', saving: usd(320) }], discount: usd(320) }));
+    expect(screen.getByTestId('code-saving')).toHaveTextContent('-$3.20');
+    expect(screen.getByTestId('line-discount')).toHaveTextContent('$1.50 off');
+  });
+
   it('the remove-code button is a 24 px target (WCAG 2.5.8)', () => {
     setup(viewCart([ship('d')], { codes: [{ id: 'c-1', code: 'WELCOME10', name: 'Welcome', state: 'MatchesCart' }] }));
     const remove = screen.getByRole('button', { name: /Remove code WELCOME10/ });
